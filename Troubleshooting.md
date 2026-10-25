@@ -1,0 +1,145 @@
+# Troubleshooting
+
+Real messages, what they mean, and what to try. Every message here was either produced by us (marked **ran**) or traced to the repository's source or documents (marked **source**). Where we are inferring something, we say so. If you hit a message that is not here, search the repository for its text; most are plain strings in the code.
+
+Exit statuses first, because they are the same everywhere:
+
+| Status | Meaning |
+|---|---|
+| 0 | OK: everything passed (or, for `replay` and `confirm`, the failure did not repeat on the environment it was recorded in) |
+| 1 | a property was violated (or, for `replay` and `confirm`, the failure repeated) |
+| 2 | an error |
+| 3 | inconclusive (for `replay` and `confirm`: not repeated on a changed environment, or a check could not run) |
+| 4 | the machine cannot run the `process` backend (`doctor --process-backend`) |
+
+Inconclusive is never a pass, and never evidence that a bug is fixed.
+
+## Installing
+
+| Message | Meaning and what to do |
+|---|---|
+| `zsh: permission denied: scripts/install.sh` (**ran**) | In the checkout we used, the scripts are stored without the executable bit. Run `bash scripts/install.sh ...`, or `chmod +x scripts/*.sh` |
+| `error: --version must be a release tag such as v0.1.0` (**ran**) | You gave `--version 0.1`. Tags start with `v`. The current pre-release is `v0.1-RC1` |
+| `error: no release binary for <os> <arch> (available: Linux x86-64, macOS arm64). Build from source instead: scripts/install.sh --from-source` (**source**) | There is no release asset for your platform |
+| `error: sha256 mismatch for <asset>: downloaded A, SHA256SUMS says B. Nothing was installed.` (**source**) | The download is corrupt or truncated, or the checksum file and the binary disagree. Download again. Nothing was installed |
+| `error: sha256 of <asset> is A, not the --sha256 you gave (B). Nothing was installed.` (**source**) | The pinned hash you supplied from another source does not match. Treat this seriously |
+| `error: cargo is required to build from source (https://rustup.rs), or pass --version TAG to download a release` (**source**) | Install Rust, or download a release |
+| `error: Hermit runs only on Linux; this is Darwin.` / `result: CANNOT RUN Hermit on this machine` (**ran**, from `install-hermit.sh check` on a Mac) | Expected on macOS. See [[Installation]] |
+
+## `hairspring doctor --process-backend`
+
+This command (exit 0 or 4) prints one row per prerequisite and, if any is `FAIL`, one reason per blocker. See [[Installation]] for the full report. The reasons, from the source, with what to do:
+
+| Reason | What it means |
+|---|---|
+| `the process backend needs Linux: Hermit does not run on this operating system. The sim and wasm backends work here.` (**ran**) | You are on macOS or another non-Linux system |
+| `the process backend needs Linux on x86-64; this machine is <os> <arch>. The sim and wasm backends work here.` (**source**) | Linux on a different CPU, such as aarch64 |
+| `Hermit was not found: HAIRSPRING_HERMIT is unset and `hermit` is not on PATH. Build it with scripts/install-hermit.sh and point HAIRSPRING_HERMIT at the result.` (**ran**) | Install Hermit and `export HAIRSPRING_HERMIT=/path/to/hermit` |
+| `... A copy exists at <path>; use it with: export HAIRSPRING_HERMIT=<path>` (**source**) | The installer's default location has a Hermit; export that path |
+| `Hermit at <path> did not answer `--version`: the file is missing, not executable, or broken. Rebuild it with scripts/install-hermit.sh.` (**source**) | `HAIRSPRING_HERMIT` points at something that does not run |
+| `the kernel refused a hardware performance counter (perf_event_paranoid is N; a container profile or security module can also do this). Hairspring never changes kernel settings: if this is your machine, lowering the setting is your decision` (**source**) | Your user may not open a hardware counter. Run as root, or change the setting if your policy allows. Hairspring does not |
+| `this machine exposes no hardware performance counters (PMU): common in virtual machines and containers. Hermit needs them; use bare metal or a VM that passes the PMU through.` (**source**) | The counters are hidden. The project tested only bare metal |
+| `opening a hardware performance counter failed with errno N` (**source**) | Look up the errno; the doctor shows the number |
+| `no hardware performance counter was opened on this machine (the probe did not run, which happens off Linux x86-64), so the process backend cannot be said to be runnable.` (**ran**) | The probe did not run at all, as on a Mac |
+| `kernel.yama.ptrace_scope is N, which stops Hermit from tracing the program ... Hairspring never changes this setting.` (**source**) | Scope 2 needs root; 3 disables tracing until reboot |
+| `running inside docker: counters and ptrace are often blocked here` (**source**, a `container` row) | A hint, not a blocker by itself |
+| `kernel ... older than 6.9` as a `note` (**source**) | Hermit's tracing is slower; schedules are unaffected, timeouts may be |
+
+A passing doctor says the prerequisites are met. It does not run a program under Hermit.
+
+**Privileges.** The project's measurements ran Hermit as root. In one write-up, ten probe runs as an unprivileged user stopped at the user-namespace uid mapping. A summary-file directory owned by the unprivileged user at mode 775 made a run as root stop with a permission-denied panic, while mode 1777 or a root-owned directory did not. If Hermit fails to start for an unprivileged user, try root, and read what you are running first.
+
+## Running
+
+| Message | Meaning and what to do |
+|---|---|
+| `ERROR   <target>: hermit executable not found at `hermit`. Hermit runs only on x86-64 Linux: install it there, or set HAIRSPRING_HERMIT to its path` (**ran**, on a Mac) | `hermit` is not on `PATH` and `HAIRSPRING_HERMIT` is unset. Exit status 2. On a Mac there is no fix: use Linux |
+| `error: unknown target `X`` (**ran**) | The name is not in `hairspring.toml` or the built-in list. Check `hairspring targets` |
+| `error: config parse error: TOML parse error at line N ... unknown field `...`, expected one of ...` (**ran**) | A misspelt or unsupported key. The message lists the valid keys |
+| ``error: invalid config: target `X` requires `command` `` (**ran**) | A `process` target needs a non-empty `command` array |
+| ``error: invalid config: target `X`: `hermit_args` must not contain `--chaos`: Hairspring sets it from the scheduler options and the run's seed`` (**ran**) | Remove that flag from `hermit_args`; use the scheduler keys instead |
+| `error: invalid config: ... `chaos` cannot be combined with the `random` heuristic` (**ran**) | Drop `heuristic = "random"`, or drop `chaos` |
+| ``... `skid_margin` must be 1-10000`` (**ran**) | 0 or too large |
+| `... scheduler options (heuristic, chaos, ...), hang_is_violation and parallelism are only valid for kind = "process"` (**ran**) | You put process-only keys on a `sim` target |
+| `error: no stored run `run_...`` / `error: `...` is not a readable bundle file or a stored bundle hash` (**ran**) | Wrong id or path, or a different `--db` / working directory. Results live in `.hairspring/hairspring.db` in the directory you ran in |
+| ``error: no backend available for target kind ``confirm` is not supported by the sim backend` `` (**ran**) | `confirm` is for `process` targets. The stray backticks are in the message |
+| `error: cannot start the server: refusing to listen on a non-loopback address without API tokens; configure at least one token` (**ran**) | `hairspring serve --addr` something other than loopback needs tokens ([SECURITY.md](https://github.com/spiculedata/hairspring/blob/main/SECURITY.md)) |
+
+## Timeouts
+
+| Message | Meaning and what to do |
+|---|---|
+| `timed out after Ns (possible hang or deadlock)` (**source**) | A trial ran past `trial_timeout_secs` and was killed. By default that is **inconclusive**: not a pass, not a failure, and not counted in the rate's denominator. It is a violation only if the target sets `hang_is_violation = true` |
+| `a doctor trial timed out after Ns; raise trial_timeout_secs so both runs can finish` (**source**) | `hairspring doctor` on a `process` target compares two runs; two kills at deadlines are not comparable, so it stops |
+| a run ends after only a few trials (**source**) | `wall_secs` defaults to 60 and covers the whole run. Hermit is slower than native, so raise `wall_secs` (the engine caps it at 600) or pass `--budget-secs`. When the wall budget, not the target's own limit, cuts a trial short, that trial is inconclusive |
+| `note: ended after <n> trials, before its trial budget: it reached its step or wall-clock limit (raise --budget-steps or --budget-secs to run more)` (**source**) | A sweep ended early; the note says why as far as it can tell |
+
+Hermit runs are about an order of magnitude slower than native, by an amount that depends on the program and the kernel. Set `trial_timeout_secs` accordingly. A timed-out trial's output decides nothing: a failure it shows is not a finding and is reported as "seen in an inconclusive trial".
+
+When a trial times out or ends, Hairspring kills the guest's whole process group, so processes your program started do not outlive the trial.
+
+## Skid overshoot
+
+With `skid_margin` set, Hairspring passes `--panic-on-rbc-overshoot` to Hermit. If the hardware counter lets a preemption land later than intended (an overshoot), Hermit panics. The message Hairspring reports is:
+
+```text
+hermit panicked on a PMU skid overshoot: the preemption landed late, so this schedule is not reproducible; raise `skid_margin`
+```
+
+What it means, neutrally: that run is **infrastructure, not a verdict**. It is not a pass and not a failure, and the schedule it ran is not one that could be replayed. In a search, a Hermit failure ends the run as an error. In a sweep it is stored as an `infra` row and is outside the denominator. A confirmation retries it once at the same flags, then once at double the margin (up to Hermit's limit); a run at a higher margin is a different schedule, so it cannot count toward the reruns (the check is then `inconclusive` with a caveat, `skid_margin_doubled: true`) but it can count for the control. Raising `skid_margin` is the suggested response; the config accepts 1 to 10000. A larger margin is a different schedule and may be slower: one of the project's logs noted that a margin of 5000 made runs exceed 900 seconds. In its experiments the effective default was 100 and 25 was the fastest with no overshoot. That is one machine's finding, not a rule.
+
+## Failures that will not repeat
+
+| Message | Meaning |
+|---|---|
+| `property violated at sched-seed N (...); reproduced R/3 - not reproducible: the program or its environment is non-deterministic under hermit` (**source**) | A failing seed did not fail the same way on all reruns. Something in the program or its surroundings is a hidden input: a timestamp, a pid, a file on the host, a cache. Run `hairspring doctor <target>` and read "hidden inputs" in [docs/determinism.md](https://github.com/spiculedata/hairspring/blob/main/docs/determinism.md) |
+| `hermit rejected its command line (usage error): ...` (**source**) | A Hermit flag problem, reported as infrastructure, not as the guest failing |
+| `hermit failed to run the program: ...` (**source**) | Hermit reported an internal failure. Often the program could not be started inside Hermit |
+| `incomplete capture: an output stream was still open Ns after the guest ended (something it started kept it), so output and events may be missing` (**source**) | A child of your program kept the output pipe open |
+| `the guest's events could not be collected: ...` (**source**) | A host-side problem collecting the SDK report; the trial is inconclusive |
+| `Inherited descriptor cleanup failed ... close_range` (**source**, quickstart) | Your environment (an emulated or restricted container) does not implement `close_range`. Run on a native Linux host |
+
+## Replay and environment
+
+| Message | Meaning |
+|---|---|
+| `warning: environment differs: <field> (recorded X, now Y), ...` (**source**) | The host changed since the bundle was recorded. The replay still runs. If it does not repeat the failure, the trace says the environment differs, and the exit status is 3: not evidence the bug is fixed |
+| `error: environment mismatch: <details>` (exit 2) (**source**) | A `host.loader.*` hash changed (for example a package upgrade regenerated `/etc/ld.so.cache`), so the schedule is unreliable and the replay is refused. `hairspring replay --allow-environment-change` replays anyway and still prints the differences |
+| `warning: no environment recorded in this bundle` (**source**) | An older bundle. It replays as before, with nothing to compare |
+| `warning: hermit.path.sha256 was not recorded: a different Hermit build would not be noticed` (**source**) | The bundle has no Hermit hash, so a different Hermit build would go unnoticed |
+
+Hermit's replay depends on the machine: its CPU, kernel and dynamic loader. Moving to another machine means recording again.
+
+## SQLite busy
+
+Hairspring keeps results in a SQLite file (`.hairspring/hairspring.db`), in WAL mode. SQLite allows one writer at a time. The project's documentation says two processes confirming at once can get `SQLITE_BUSY` and should retry. SQLite's own wording is `database is locked`. The store waits for a busy writer for a fixed timeout before it gives up, so you should see this only when several `hairspring` processes write to the same `--db` at once. Run them one after another, or give each its own `--db`.
+
+## Ctrl-C and stray processes
+
+`hairspring test` and `hairspring confirm` on the command line have **no signal handling**. The project's documentation says Ctrl-C stops `hairspring`, records nothing for an unfinished confirmation, and may leave Hermit child processes running. If your fan is spinning after an interrupted run:
+
+```bash
+pgrep -af hermit      # list Hermit processes and their command lines
+pkill -f hermit       # stop them (check the list first: this matches every Hermit on the machine)
+```
+
+Those two commands are ordinary Linux tools, not part of Hairspring; use whatever you normally use to find and stop processes. Cancelling through the server (REST, MCP or the UI) is different: it uses the progress callback and records `skipped`.
+
+## Leftovers in temporary directories
+
+Hairspring keeps Hermit's per-trial summary files in a private directory below `/dev/shm` when that exists (mode 0700, named `hairspring-<uid>-<pid>`, with files named `<seed>-<hex>.json`). In the code we read, a trial removes its summary file whether it finished, failed to start or timed out, and the directory is removed when the run ends normally. The directory must be outside `/tmp`, because Hermit gives the guest its own `/tmp`.
+
+We did not test what remains after Ctrl-C or a kill. It is plausible, from the missing signal handling, that a directory named for a dead process can be left behind; that is an inference, not something we have seen. If you want to tidy, make sure no `hairspring` is running first, and do not touch a directory whose pid belongs to a live process. Bundles and the results database are different: they live in `.hairspring/` in the directory you ran in, and are kept on purpose.
+
+## SDK output not showing up
+
+| Symptom | Likely cause |
+|---|---|
+| No `HAIRSPRING_EVENT` lines when you run the program natively | Java and .NET start the SDK on first use; a program that never touches it reports nothing. Go: `os.Exit` and a panic bypass the report (use `hs.Main`). Or `HAIRSPRING_EVENTS=off` is set |
+| A property is missing from the report | In Python, Java and .NET a site that never runs is invisible, not unmet; declare it up front ([[Guest-SDKs-by-Language]]) |
+| Evaluations from a child process are missing in Python | `fork`ed children's evaluations are silently lost; use `spawn` |
+| `hairspring: incomplete catalog: <n> evaluation(s) ran at call sites that are missing from the catalog section` on stderr (**source**) | The C SDK saw call sites outside its catalogue section, typically C++ templates under g++. Use clang for C++, or keep call sites in ordinary functions |
+
+## Still stuck
+
+Read [[Limits-and-Honesty]] and [[Concepts-and-Vocabulary]], and check [[Installation]] for the prerequisites. The repository's own [docs](https://github.com/spiculedata/hairspring/tree/main/docs) are the authority for anything this page paraphrases.

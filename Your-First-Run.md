@@ -1,0 +1,191 @@
+# Your first run
+
+This is a guided first run with the simplest bundled example, a built-in simulation target. It needs only the `hairspring` command ([[Installation]]), takes a few minutes, and works on a Mac or on Linux. Nothing here needs Hermit.
+
+You will find a bug, read the minimal trace Hairspring gives you, replay it, see the fixed version pass, and then measure how often the bug shows up.
+
+Every command and output below was run with the v0.1-RC1 macOS binary or a build of the same source, except where a line says otherwise.
+
+## 1. Make a scratch directory
+
+Hairspring writes its results to a `.hairspring` directory in the current directory, so work somewhere you can throw away:
+
+```bash
+mkdir hairspring-first-run && cd hairspring-first-run
+hairspring targets
+```
+
+```text
+lock-lease               sim      Lease-based lock service; a paused client writes after its lease expired (split brain)
+pubsub-atomic            sim      Same consumer with atomic check+apply+record (the fix; should pass)
+pubsub-buggy             sim      At-least-once consumer; check, apply and record are separate steps (duplicate effect)
+```
+
+These three are compiled into the binary, so you need no config file. Each is a small model of a system, written in Rust against the `Sim` trait, that Hairspring can run entirely in memory. (The `sim` kind is explained in [[How-Deterministic-Simulation-Works]].)
+
+`pubsub-buggy` models a message queue that delivers at least once. Two consumers can receive the same message, and each handles a message in separate steps: check whether it was already processed, apply the effect, record that it was processed. `pubsub-atomic` is the same consumer with those three steps done as one. The property under test is that each message's effect happens exactly once.
+
+## 2. Find the bug
+
+```bash
+hairspring test pubsub-buggy --seed 5
+```
+
+```text
+hairspring: exploring pubsub-buggy (seed 5)
+FAILED  pubsub-buggy (sim)
+  invariant violated; shrunk from 23 to 8 steps
+  steps (8):
+      1. Deliver(1, 0)
+      2. Tick
+      3. Tick
+      4. Deliver(0, 0)
+      5. Step(1)
+      6. Step(0)
+      7. Step(1)
+      8. Step(0)
+  bundle:
+    hairspring-bundle v2
+    seed=5
+    build=0.1.0
+    target=pubsub-buggy
+    backend=sim
+    path=aa28ac6355e750e5,81d23fd7003c2305,81d23fd7003c2305,5b2a969b42d238a4,80237c8667fadf86,cf21924e7b0ff7c7,80237c8667fadf86,cf21924e7b0ff7c7
+  bundle written: .hairspring/bundles/pubsub-buggy-3893b41f.hairspring  (replay with `hairspring replay .hairspring/bundles/pubsub-buggy-3893b41f.hairspring`)
+```
+
+The eight characters at the end of the bundle's file name may differ from ours.
+
+The command exits with status **1**, which means "a property was violated". The other statuses are 0 (everything passed), 2 (an error) and 3 (inconclusive).
+
+## 3. Read the output
+
+Take it from the top.
+
+- `--seed 5` is the exploration seed. Hairspring always prints the seed. If you leave `--seed` off it picks a random one and tells you which; run without a seed and you will see a different, equally valid answer each time.
+- `invariant violated; shrunk from 23 to 8 steps`. The search found a failing run 23 steps long and then **shrunk** it by removing steps that did not matter, keeping only what is needed to fail in the same way. Eight is what is left.
+- `steps (8)` is that minimal trace. In this model the actions mean:
+  - `Deliver(c, m)` gives message `m` to consumer `c`. The broker hides a delivered message for 2 ticks.
+  - `Tick` advances the clock by one.
+  - `Step(c)` moves consumer `c` on by one stage: received, checked, applied, recorded.
+- `bundle` is a small text record of the run: the seed, the build, the target, the backend, and a fingerprint of each step taken. It is what makes the failure replayable.
+
+So the story of this trace is short enough to read. Consumer 1 is given message 0. Two ticks pass, which is longer than the broker's hiding time, so message 0 is deliverable again, and consumer 0 is given it too. Both consumers then step through "checked", and both find the message not yet recorded as processed. Consumer 1 applies the effect; consumer 0 applies it again. The effect has now happened twice: the property is violated. Each of the eight steps is needed. Remove any one and the duplicate does not happen.
+
+Different seeds find different minimal traces. Running `hairspring test pubsub-buggy` with a random seed gave us a nine-step trace that involves a crashed consumer instead. Both are real ways to break the same property.
+
+## 4. Replay it
+
+```bash
+hairspring replay .hairspring/bundles/pubsub-buggy-3893b41f.hairspring
+```
+
+Use the file name your own run printed.
+
+```text
+replaying 8 steps on target `pubsub-buggy` (backend sim)
+    1. Deliver(1, 0)
+    2. Tick
+    3. Tick
+    4. Deliver(0, 0)
+    5. Step(1)
+    6. Step(0)
+    7. Step(1)
+    8. Step(0)
+reproduced: the property is still violated
+```
+
+The exit status is 1 while the bug exists. The statuses for `replay` are:
+
+| Exit | Meaning |
+|---|---|
+| 0 | not reproduced, on the environment it was recorded in |
+| 1 | reproduced: the property is still violated |
+| 2 | error (including a replay refused because the dynamic loader changed) |
+| 3 | not reproduced on a changed environment: inconclusive, not evidence the bug is fixed |
+
+On a `sim` target the replay is exact because the state is plain data. The environment rules matter for `process` targets; see [[Running-Your-Own-Software]].
+
+You can send the bundle file to a colleague. They can replay it with the same build.
+
+## 5. See the fix pass
+
+```bash
+hairspring test pubsub-atomic --seed 5
+```
+
+```text
+hairspring: exploring pubsub-atomic (seed 5)
+PASSED  pubsub-atomic  (200000 steps, 2 trials, 144 ms)
+  hits: 0/2 rated trials, exact one-sided 95% upper bound 77.64% (binomial, 0 of 2)
+```
+
+Exit status 0. (The timing will differ on your machine.)
+
+Look at the second line before you trust the first. Hairspring ran 2 trials and none failed. It does not say "no bug". It says that, from 0 failures in 2 trials, the failure rate could still be as high as 77.64% at 95% confidence. Two trials is very little evidence. A pass tells you only that the runs it made did not fail. [[Limits-and-Honesty]] covers this in detail.
+
+## 6. Look at what was stored
+
+```bash
+hairspring results
+hairspring show <run id>
+```
+
+`results` lists stored runs, newest first, with a run id like `run_5ad9416a6736b439`, its state, target and when it ran. `show` prints one run again. Both read `.hairspring/hairspring.db`, a SQLite file in the current directory. Add `--json` for machine-readable output (one JSON object per line).
+
+## 7. Check that the target is deterministic
+
+```bash
+hairspring doctor pubsub-buggy
+```
+
+```text
+pubsub-buggy: deterministic over 8 seeds x 200 steps
+```
+
+`doctor` runs the same seeds twice and compares the traces. It matters because everything else relies on the same seed giving the same run. For your own simulation targets it reports the first divergence and a hint (look for `HashMap` iteration order, time, threads or randomness outside the simulation). The check is probabilistic for leaks of that kind, so try more seeds with `--seeds`.
+
+## 8. Measure how often it fails: a sweep
+
+A normal run stops at its first failure. That finds a bug, but it cannot say how often it happens. A **sweep** runs the whole trial budget past every failure and stores every trial:
+
+```bash
+hairspring test pubsub-buggy --sweep --trials 20 --seed 1
+```
+
+(Output trimmed to the summary lines.)
+
+```text
+hairspring: sweeping pubsub-buggy (seeds 1..21)
+FAILED  pubsub-buggy (sim)
+  ...
+  sweep: 20 trials: 0 pass, 20 violation, 0 inconclusive, 0 unusable, 0 infra
+  failing seeds: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 (first 10 of 20 violations)
+  hits: 20/20 rated trials (100.00%), Wilson 95% interval [83.88%, 100.00%]
+```
+
+The sweep reports violations out of rated trials with a Wilson 95% interval, names the lowest failing seeds, and counts timeouts and unusable trials separately: they are never in the denominator and never counted as passes. Do not read "100%" as a property of the world. On a simulation target a trial is one exploration round, and this toy bug is easy to hit. For real programs the numbers will look very different. [[Sweeps-and-Confirmation]] explains the report.
+
+(`hairspring confirm` is for `process` targets. On a `sim` target it answers `error: no backend available for target kind ``confirm` is not supported by the sim backend`; the stray backticks are in the message itself.)
+
+## 9. Open the web UI (optional)
+
+```bash
+hairspring serve
+```
+
+The server listens on `http://127.0.0.1:7878` and prints where its REST API (`/api`), MCP endpoint (`/mcp`) and web UI (`/`) are. With no tokens configured it accepts only loopback connections. The release binary includes the UI; a source build includes it only if you ran `make ui` first. We checked that the server starts, that `/` serves the UI page, and that `GET /api/targets` and `POST /api/runs` work. Stop it with Ctrl-C.
+
+## 10. Clean up
+
+```bash
+cd .. && rm -rf hairspring-first-run
+```
+
+That removes the bundles and the database. Nothing was installed outside the directory.
+
+## Where next
+
+- Your own program: [[Running-Your-Own-Software]].
+- A real bug in a real program, with expected output: [[Examples-Overview]].
+- What the words mean: [[Concepts-and-Vocabulary]] and [[Glossary]].

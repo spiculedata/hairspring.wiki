@@ -1,0 +1,168 @@
+# Limits and honesty
+
+Hairspring's documentation tries to state only what was measured, and to say where something was not. This page
+gathers those statements in one place so you can judge whether Hairspring fits your situation before you invest time
+in it.
+
+If anything here disagrees with the repository, the repository is right. The key sources are the
+[README](https://github.com/spiculedata/hairspring/blob/main/README.md),
+[docs/support-matrix.md](https://github.com/spiculedata/hairspring/blob/main/docs/support-matrix.md) and
+[docs/determinism.md](https://github.com/spiculedata/hairspring/blob/main/docs/determinism.md).
+
+## Release status
+
+- **Hairspring is experimental.** The README says APIs and the bundle format will change, and that while
+  `hairspring-core` has a small, tested surface, "the rest is young".
+- **`v0.1-RC1` is a release candidate.** The tag reads "Hairspring 0.1 release candidate 1". It is a release candidate
+  for a closed alpha, not a general release, and it should be treated as such.
+- **The `process` backend is marked Experimental** in the README's backend table. The `sim` core is marked stable and
+  the `wasm` backend working.
+
+## Language support under Hermit
+
+This is copied from
+[docs/support-matrix.md](https://github.com/spiculedata/hairspring/blob/main/docs/support-matrix.md). That page "says
+which languages have passed our acceptance test under Hermit, and on what. It states only what was measured."
+
+| Language | Status |
+|---|---|
+| C | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
+| C++ (clang++ and g++) | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
+| Go | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
+| Rust | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
+| Python | Not supported on this build: the probe program did not complete under Hermit. |
+| Java | SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit. |
+| .NET | SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit. |
+
+Notes from the matrix:
+
+- **C++**: passed separately with clang++ and with g++.
+- **Go**: 3 of the 400 trials (1 in the failing arm, 2 in the passing arm) gave no verdict and are not counted.
+- **Rust**: the probe program passed, and the acceptance test passed.
+
+### The one configuration
+
+From the support matrix, exactly: every result above was measured on this configuration and no other.
+
+- Ubuntu 24.04.5 LTS, kernel 6.17.0-42-generic.
+- One bare-metal host with an Intel Xeon E5-1410 v2 (Ivy Bridge) CPU.
+- Hermit executable with SHA-256 `666a8713d510bcd57cf2ea4c419c23368f8e7f5fb6c279a7b4766a142e62674a`, run as root.
+- `hairspring 0.1.0` (engine commit `1bae6f7`), chaos mode with `max_timeslice_ns = 100000` and `skid_margin = 25`.
+- Measured between 2026-10-21 and 2026-10-25.
+
+"The results apply only to that configuration. We make no claim about other hosts, kernels or Hermit builds."
+
+### How to read those words
+
+- **"Supported"** has a narrow meaning: the language passed the acceptance test on that one configuration. It is not a
+  promise that it will work on your machine, kernel or Hermit build. It may well work; it has not been measured.
+- **"Not supported on this build"** means the probe program did not complete under the pinned Hermit build. It is a
+  statement about that build and configuration, not a judgement that the language can never work. The Python, Java and
+  .NET SDKs and fixtures exist and are documented.
+- **No SDK is needed to run a program.** The `process` backend runs any Linux command and treats a non-zero exit as a
+  failure. Whether a given runtime behaves under Hermit is a separate question from whether an SDK exists for it.
+
+The repository's determinism document also records earlier measurements on a different setup (kernel 6.8), including an
+unmodified Python consumer behind a simulated Dapr sidecar. The support matrix is the statement for the current pinned
+build; the two are about different configurations.
+
+## Platform limits
+
+- **Linux x86-64 only for the `process` backend.** It needs hardware performance counters: bare metal, or a VM that
+  passes the CPU's counters through. macOS and Apple silicon cannot run it. The CLI and the `sim` and `wasm` backends
+  run on macOS and Linux.
+- **Only bare metal was tested.** Ordinary cloud VMs and containers were not, and often do not expose the counters.
+- **Root only was tested.** The measurements ran Hermit as root. Unprivileged use was not tested.
+- **Kernel.** Linux 6.9 or newer is recommended; older kernels take a slower ptrace path. Schedules are not affected,
+  timeouts may be.
+- `hairspring doctor --process-backend` tells you whether a machine meets the prerequisites (exit 0) or not (exit 4).
+  "ok" means the prerequisites are met; it does not mean a program has been run under Hermit there.
+
+## Hermit is third-party
+
+Hermit is a deterministic-execution tool from Meta (BSD-3-Clause, Copyright Meta Platforms, Inc. and affiliates).
+Hairspring builds against the maintained fork, [rrnewton/hermit](https://github.com/rrnewton/hermit). The repository is
+clear that:
+
+- Hermit is a third-party project Hairspring does not control, and a young one;
+- the installer builds a pinned fork at a pinned commit with a small backport patch: read what it builds before running
+  it on anything important;
+- a rebuild is not expected to produce the same binary hash, and a recording made with one Hermit build is tied to that
+  build;
+- runs are slower than native: the README says roughly an order of magnitude, and the quick start says by an amount that
+  depends on the program and the kernel;
+- Hairspring does not claim Hermit is production-hardened.
+
+## Known failure mode: skid overshoot
+
+Hermit preempts threads using a hardware counter of retired branches (see
+[[How-Deterministic-Simulation-Works]]). The interrupt that stops a thread can arrive late; this is called skid. If it
+lands too late, the schedule is no longer the one the seed describes.
+
+With `skid_margin` set, Hairspring asks Hermit to panic when this happens, so the failure is visible rather than silent.
+What Hairspring then does:
+
+- The trial is reported as an infrastructure failure, with the message "hermit panicked on a PMU skid overshoot: the
+  preemption landed late, so this schedule is not reproducible; raise `skid_margin`". It is not a verdict about your
+  program.
+- In a sweep, it is an `infra` row: listed apart, never in the denominator, never a pass. Three host failures in a row
+  end the sweep as an error.
+- In a confirmation, the run is retried once at the same flags, then once at double the margin. A run at a higher margin
+  is a different schedule and cannot count toward the reruns.
+
+How often it happens depends on the machine, the program and the margin. As one data point, the repository's Go
+walkthrough reports four Hermit failures with this trigger in 2,000 runs of one arm (and none in the other two arms),
+and states that "nothing here says they are harmless, rare in general or unrelated to the workload".
+
+## The host is an input
+
+- Hermit's guest sees host files and the environment. The backend pins the environment and freezes Python's bytecode
+  caches, but other mutable host state can still change results.
+- A package upgrade that changes the dynamic loader can stop an old bundle replaying. Replay detects this and refuses,
+  rather than reporting a misleading pass.
+- Moving to another machine means recording again.
+- Instrumentation (an SDK, or Hermit logging) changes the schedule compared with an uninstrumented program.
+
+## Inconclusive is not pass
+
+Several outcomes look like "nothing went wrong" but are not treated as passes:
+
+- a trial that times out is inconclusive, unless you set `hang_is_violation = true`;
+- a trial whose guest events are unusable is inconclusive and never rated;
+- a replay that does not fail on a changed environment exits 3: "inconclusive, not evidence the bug is fixed";
+- with nothing rated, a report says `0/0 rated trials` and that there is no rate. It never says 0%.
+
+## What is not claimed
+
+From the README:
+
+- bit-exact replay of arbitrary programs on macOS (there is no supported way to do this);
+- a general-purpose deterministic hypervisor;
+- that Hermit is production-hardened.
+
+From the documentation more broadly:
+
+- **No rate is portable.** Every count belongs to one machine, kernel, compiler, build and run.
+- **Hits are not bug rates.** Reports say "hits", never "found", "discovered" or "bug rate".
+- **The published experiments say what they did not show.** The glibc lost-wakeup walkthrough stopped, by its own
+  pre-set rule, before its counted runs, and says it has no statement about whether Hermit reaches that bug at all. The
+  SQLite WAL-reset page reports that the bug was hit only with a patch that widens the race window, and not on the
+  unmodified build. Both are documented as they happened.
+
+## Other limits worth knowing
+
+From the README and architecture document:
+
+- Remote workers and the database speak plain TCP/HTTP: use a private network or a TLS proxy.
+- Large blobs live in the database; there is no S3 backend yet.
+- The simulated Dapr sidecar implements a subset only: no bindings, secrets, actors, workflows or gRPC.
+- An older release refuses a database written by a newer schema version. Back up before upgrading, and stop older
+  servers and workers first.
+- A sweep stores a failure row only for its lowest failing seed, so other failing seeds in a sweep cannot be put through
+  the confirmation pipeline (see [[Sweeps-and-Confirmation]]).
+
+## Why this page exists
+
+Testing tools are easy to oversell, and a tool that claims more than it measured teaches you to distrust its results.
+Hairspring's documents take the opposite approach: they say what was measured, where, and how, and they say "not
+tested" when something was not tested. This page tries to keep to the same standard.

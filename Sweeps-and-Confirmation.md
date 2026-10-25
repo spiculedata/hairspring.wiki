@@ -1,0 +1,196 @@
+# Sweeps and confirmation
+
+Finding a failure is the start, not the end. Two questions usually follow:
+
+1. **How often does this happen?** That is what **sweep mode** answers.
+2. **Can I trust this failure?** That is what the **confirmation pipeline** answers.
+
+This page explains both, how to read their output, and what they cannot tell you. The vocabulary is defined in
+[[Concepts-and-Vocabulary]].
+
+## Part 1: sweep mode
+
+### Why a normal run cannot give you a rate
+
+A normal run is a **search**. It stops at its first confirmed failure. That is ideal for finding a bug, but it means the
+number of trials it ran was decided by when it happened to fail. If it failed on trial 3, that does not mean the
+failure happens one time in three. The report says so: a run that stopped at its first hit prints its counts and
+"not a rate".
+
+### What a sweep does
+
+A sweep runs the whole trial budget, carries on past every failure, and stores every trial. Because the number of trials
+was fixed in advance, it can state a rate for the trials it ran.
+
+```bash
+hairspring test checkout --sweep --trials 1000 --seed 1   # trials at seeds 1 to 1000
+hairspring test checkout --sweep --seeds 5000..5500       # seeds 5000 to 5499 (END is not run)
+```
+
+Things to know, all from the README and architecture document:
+
+- `--trials` is at most 10,000, and a sweep also ends at `--budget-secs` (its wall-clock budget).
+- On a `process` or `wasm` target, a trial is one seed. On a `sim` target, a trial is one exploration round of up to
+  100,000 steps, and the rounds share `--budget-steps`. A default simulation budget (200,000 steps) runs only two
+  rounds, so raise `--budget-steps` to run more.
+- The exit code is 1 when any trial was a violation.
+- Over HTTP, send `"mode": "sweep"` to `POST /api/runs`; over MCP, pass `mode` and `max_trials` to `start_run`.
+
+### Reading a sweep report
+
+A sweep report has three kinds of line.
+
+**The counts.** One line says how every trial ended:
+
+```text
+sweep: <n> trials: <a> pass, <b> violation, <c> inconclusive, <d> unusable, <e> infra
+```
+
+Then a line naming the lowest failing seeds (at most ten; if there were more, it says "first 10 of N violations").
+
+**The rate.** The rate is violations out of **rated** trials, where rated means `pass` or `violation`. It is always
+written as a count with an interval, never as a bare percentage:
+
+```text
+hits: <k>/<n> rated trials (<interval>), ...
+```
+
+- With at least one hit, the interval is a **Wilson 95% interval**. In plain words: given what was observed, it is a
+  range that the true rate for this setup very plausibly lies in. Wide intervals mean you need more trials.
+- With zero hits, the report gives a single number instead: the **exact one-sided 95% upper bound**. "0 of 1,000" does
+  not mean "never"; it means the rate is probably below that bound. From 30 rated trials it adds the "rule of three"
+  (about 3/N) as a note.
+- Upper bounds are rounded up, lower bounds down, and anything below 0.01% is written `<0.01%`.
+
+**What was left out.** Timeouts (`inconclusive`), trials with unusable output (`unusable`) and trials that failed in the
+host (`infra`) are listed on a `not rated trials:` line. They are never in the denominator and never counted as passes.
+A **sensitivity** line then shows what the rate would be if every unrated trial had been a hit, with its own interval,
+so you can see how far the left-out trials could move the figure.
+
+**Notes.** If a sweep did not simply run its budget, it says so:
+
+- ended at its step or wall-clock limit: it names the limit and suggests raising it;
+- stopped without reaching a limit the server can verify (a cancel, an old worker, a memory limit): "counts only, no
+  rate is stated";
+- ended in an error, for example cancelled or three host failures in a row: the figures are marked `partial`, because
+  "optional stopping can bias this figure".
+
+### How each violation in a sweep is checked
+
+On the `process` backend, the sweep reruns the seed of each of the first ten violations to see if it fails the same
+way. The trial's row then ends with `same-output reruns k/n` (how many reruns gave the same behaviour hash and failing
+properties), or `not confirmed: ...` if the limit of ten was reached, the wall-clock budget ran out, or the sweep was
+cancelled. The limit of ten stops a flaky target spending its whole budget on reruns.
+
+Two details matter when you read the figures:
+
+- A violation counts toward the rate whether or not its reruns matched. The rerun note is information about that
+  trial, not a filter.
+- Only the **lowest failing seed** gets a full report with a trace and a replayable bundle. The other failing seeds are
+  named and stored as trial rows.
+
+### What a sweep rate means, and does not
+
+A sweep rate is a statement about **these trials, on this target, on this machine, with these settings**. It is not a
+"bug rate" of your software in production: the report's wording rule is that "the word is 'hits'", and it never says
+"found", "discovered" or "bug rate". The seeds are a sample of the scheduler's choices, not of real-world conditions.
+
+The published Go walkthrough in the repository is a good model of honest wording: it states a count of runs with the
+property false, out of rated runs, with a Wilson interval, for one machine and one Hermit build, and says plainly that
+"this is a count of runs on one machine with our test driver, not a rate of defects".
+
+## Part 2: the confirmation pipeline
+
+### Why confirm at all
+
+During a search, Hairspring already reruns a failing seed three times and compares a behaviour hash. The determinism
+document calls this "weaker than what it takes to trust a finding". A failure you are going to act on, or tell other
+people about, deserves explicit, recorded checks. That is `hairspring confirm`.
+
+```bash
+hairspring confirm <run-id | failure-id | bundle>
+```
+
+For a run or failure id, every check is stored in the database. For a bundle file it is only printed. Confirmation is
+supported by the `process` backend; other backends report that `confirm` is not supported.
+
+### The checks
+
+| Check | What it does | Passes when |
+|---|---|---|
+| `same_seed_rerun` | runs the seed again `--reruns` times (default 3, at most 10), each with a fresh private directory, the pinned environment and stdin from `/dev/null` | every rerun fails the same way: the same kind of failure, the same property, the same behaviour hash and the same schedule fingerprint as the recording |
+| `bundle_replay` | replays the bundle, with the environment check | the failure repeats; a miss counts as a failure of the check only on an environment that matches the recording |
+| `fixed_control` (`--control <target>`) | runs the same seed and flags on a second target that runs your fixed build | the fixed build is clean at that seed |
+| `strict_verify` (`--strict-verify`) | runs Hermit's own strict determinism verification (two runs) | Hermit's result file says the runs matched bit for bit |
+
+Each check ends as `pass`, `fail`, `inconclusive` or `skipped`. A rerun that cannot be judged (a timeout, a Hermit
+fault, an events fault) is counted apart and is never a pass or a miss. A check that did not run because you cancelled
+or the wall budget (`--wall-secs`, at most 600) ran out is `skipped`, with the reason.
+
+A note on the control: a fixed build is a different program, so it has a different schedule. The control says "the
+fixed build does not fail at this seed", never "the same interleaving passes".
+
+### The finding's state
+
+From the stored checks, the failure gets one state. It is always derived from a single confirmation (the newest that
+finished), never stitched together from checks taken at different times.
+
+| State | When | `hairspring confirm` exits |
+|---|---|---|
+| `candidate` | no check has repeated the failure (also while the only results are inconclusive or skipped) | 3 |
+| `rerun_repeated` | the reruns repeat it; no replay of the bundle has yet | 3 |
+| `confirmed` | the reruns and the bundle replay repeat it | 1 |
+| `verified` | and Hermit's strict verify agrees | 1 |
+| `not_reproducible` | a rerun or the replay did not repeat it, on an unchanged environment | 0 |
+| `control_failed` | the reruns repeat it, but the fixed build still fails at the seed | 3 |
+
+Exit 2 is an error, as everywhere in the CLI. If the environment differs from the bundle's recording, misses are
+`inconclusive: environment differs`, never failures, and the command exits 3.
+
+### Confirmed versus unconfirmed
+
+- **Confirmed** (or **verified**) means: on this machine, under the recorded environment, the same seed failed the same
+  way on every rerun and on a replay of the bundle. That is strong evidence the failure is real and deterministic for
+  this setup. Only these two states reach Hairspring's generated claim sentence, which reads "Reproduced (confirmed)"
+  or "Reproduced (verified)" and names the environment.
+- **Unconfirmed** (`candidate`, `rerun_repeated`) does not mean false. It means the evidence is not complete yet: the
+  replay has not repeated it, or the checks were inconclusive. Treat it as a lead, not a result.
+- **`not_reproducible`** on an unchanged environment is itself a finding: something in the run is not under Hermit's
+  control (see the hidden inputs in [[How-Deterministic-Simulation-Works]]).
+- **`control_failed`** suggests your fix does not fix this failure, or the failure has another cause.
+
+Confirming some failures does not confirm the rest. In the Go walkthrough, the first 100 hit runs were each confirmed,
+and the page says plainly that the other hits "are counted and listed, and were not confirmed".
+
+### Practical rules from the documentation
+
+- **No logging.** A target whose `hermit_args` turn on Hermit logging (`--log`, `-v`, `--verbose`) or whose
+  environment sets `HERMIT_LOG` cannot be confirmed, because logging changed a guest's path.
+- **Skid overshoot.** If Hermit panics because a preemption landed late, that run is infrastructure, not a verdict.
+  Confirmation retries it once at the same flags, then once at double the margin. A run at a higher margin is a
+  different schedule, so it cannot count toward the reruns (the check becomes `inconclusive` with a caveat).
+- **Do not put credentials in a target's arguments.** The stored command is a record of the invocation, shown to every
+  reader of the check, and it is not redacted. It is also not a line you can paste into a shell to repeat the check.
+- **Ctrl-C** on `hairspring confirm` records nothing for that confirmation and may leave Hermit child processes running.
+- **SQLite** allows one writer at a time: two processes confirming at once may get `SQLITE_BUSY` and should retry.
+
+## Honest limits
+
+Stated in the repository's own documents:
+
+- **Sweep violations cannot all be confirmed.** A sweep stores a failure row only for the lowest failing seed. The other
+  failing seeds have no failure row, so the confirmation pipeline cannot confirm them, and a run in that position can
+  open no claim at all. The determinism document lists this as a known limitation, not implemented.
+- **Confirmations run where the engine is**: the CLI's own process or the server's embedded engine. A remote worker does
+  not run confirmations yet.
+- **Trust.** Figures from workers an administrator has not marked as trusted are shown labelled "unverified worker
+  data", and a stored check from an untrusted runner never opens a claim.
+- **A confirmation is about one machine.** It shows that the failure is repeatable under the recorded environment. It
+  says nothing about other hosts, kernels or Hermit builds, or about why the interleaving happened.
+
+## Further reading
+
+- [README: Measure a failure rate (sweep)](https://github.com/spiculedata/hairspring/blob/main/README.md#measure-a-failure-rate-sweep)
+- [docs/determinism.md: Confirming a failure](https://github.com/spiculedata/hairspring/blob/main/docs/determinism.md#confirming-a-failure)
+- [docs/architecture.md: Sweep mode](https://github.com/spiculedata/hairspring/blob/main/docs/architecture.md#sweep-mode)
+- [docs/guest-protocol.md: The run-level rate and claim text](https://github.com/spiculedata/hairspring/blob/main/docs/guest-protocol.md#the-run-level-rate-and-claim-text)

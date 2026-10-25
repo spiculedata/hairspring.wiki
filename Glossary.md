@@ -1,0 +1,49 @@
+# Glossary
+
+Short definitions. [[Concepts-and-Vocabulary]] has longer explanations with examples.
+
+| Term | Meaning |
+|---|---|
+| **Backend** | The part of Hairspring that runs a trial: `sim`, `wasm` or `process`. |
+| **Bundle** | A small text file that records what is needed to replay one failing trial: seed, build, target, backend, parameters and path. `process` bundles also record the machine's environment. |
+| **Claim** | A sentence Hairspring generates from stored counts and checks, such as one beginning "Reproduced (confirmed): a property failed in seed ...". Only confirmed or verified findings get one. Never written from free text. |
+| **Chaos mode** | A Hermit scheduling mode (`chaos = true`) that ends timeslices at random points and gives threads random priorities. |
+| **Conditional branch** | A CPU instruction that picks one of two paths, as at an `if` or the end of a loop. |
+| **Confirmation** | Recorded checks that a failure repeats: same-seed reruns, bundle replay, and optionally a fixed-build control and Hermit's strict verify. Run with `hairspring confirm`. |
+| **Control** | A second target running the fixed build, used to check that the fix is clean at the failing seed. |
+| **Delta debugging** | A shrinking method that removes parts of a failing input and keeps any smaller one that still fails the same way. |
+| **Deterministic** | Same inputs, including the seed, give the same execution. |
+| **Doctor** | `hairspring doctor`: runs the same seed twice and reports the first divergence. With `--process-backend`, checks a machine's prerequisites for Hermit. |
+| **Events (guest)** | `HAIRSPRING_EVENT {json}` lines a guest SDK writes so Hairspring can read named properties. Defined by guest event protocol v1. |
+| **Finding** | A recorded failure and its evidence. Its state (`candidate`, `rerun_repeated`, `confirmed`, `verified`, `not_reproducible`, `control_failed`) is derived from stored checks. |
+| **Guest** | The program under test. Hairspring is the host. |
+| **Guest SDK** | A library that lets a guest declare and report named properties. Available for C (and C++), Go, Rust, Python, Java and .NET. |
+| **Hermit** | Meta's deterministic-execution tool for Linux x86-64, used by the `process` backend. Third-party; installed separately. |
+| **Hit** | A trial in which a property failed. Reports say "hits", not "bugs found". |
+| **Inconclusive** | A trial that could not be judged, such as a timeout. Never a pass. |
+| **Infra** | A trial that failed because of the host or Hermit, not the program. Listed apart; never a pass. |
+| **Interleaving** | The order in which the instructions of different threads actually ran. |
+| **MCP** | Model Context Protocol. `hairspring mcp` lets AI agents start runs and read failures. |
+| **PMU** | Performance monitoring unit: CPU hardware that counts events such as retired branches. Hermit needs it. |
+| **Preemption** | The scheduler stopping a running thread to let another run. |
+| **Property** | A rule the system must obey. Kinds: `always`, `always_or_unreachable`, `sometimes`, `reachable`, `unreachable`. |
+| **Rated trial** | A trial that counts toward a rate: a pass or a violation, with usable events. |
+| **Replay** | Running a bundle again to see whether the failure repeats. |
+| **Retired** | Of an instruction: actually completed by the CPU, not started speculatively and discarded. |
+| **Run** | One job that tests a target with many trials. A search or a sweep. |
+| **Schedule** | The order in which things happened in a trial. Compared by a schedule fingerprint on the `process` backend. |
+| **Scheduler** | What decides which thread runs next and for how long. Under Hermit, a seeded one. |
+| **Search** | The default run mode. Stops at the first confirmed failure. Gives counts, not a rate. |
+| **Seed** | A number that drives every choice in a trial. Same seed, same choices. |
+| **Sensitivity line** | A report line showing the rate if every unrated trial had been a hit. |
+| **Shrinking** | Reducing a failing trace to a minimal one that still fails the same way. |
+| **Skid** | A performance-counter interrupt landing later than requested. An overshoot makes a schedule unreliable; with `skid_margin` set, Hermit panics and the trial is `infra`. |
+| **Sweep** | A run that runs its whole trial budget and stores every trial, so it can state a rate. |
+| **Target** | A named thing to test, with its kind and budget. |
+| **Thread** | One line of execution inside a program. |
+| **Timeslice** | How long a thread runs before it is preempted. Under Hermit, counted in retired conditional branches. |
+| **Trial** | One attempt to make a target fail: one seed (`process`, `wasm`) or one exploration round (`sim`). |
+| **Unusable** | A trial whose reported events were lost, cut or contradictory. Never a pass. |
+| **Verdict** | How a trial ended: `pass`, `violation`, `inconclusive`, `unusable` or `infra`. |
+| **Virtual time** | The clock a program sees under Hermit, controlled by Hermit rather than the real clock. |
+| **Wilson interval** | The 95% interval Hairspring reports around a rate with at least one hit. |

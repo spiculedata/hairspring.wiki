@@ -186,7 +186,7 @@ Two cautions from the SDK document. A site that never runs is invisible, not unm
 
 ## Java
 
-**Status:** SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit.
+**Status:** Supported on a Java-specific configuration: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build) with `skid_margin = 35` (the other languages: 25), JVM flags `-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`, Temurin 21.0.12.1, and a reduced fixture (50 iterations per worker instead of 1,000); not tested elsewhere. The matrix notes: Trials take about 210 s as run (up to three at once; about 105 s alone); suited to nightly runs. Replaying a recorded run matched only from the same paths as the recording (JDK install, program jar and working directory). At `skid_margin = 25` the probe program did not complete under Hermit.
 
 The SDK is pure Java 21 with no dependencies (no agent, no JNI), on Linux and macOS.
 

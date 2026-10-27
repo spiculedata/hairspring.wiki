@@ -110,6 +110,14 @@ What it means, neutrally: that run is **infrastructure, not a verdict**. It is n
 
 Hermit's replay depends on the machine: its CPU, kernel and dynamic loader. Moving to another machine means recording again.
 
+### A Java bundle does not replay
+
+A replay that does not reproduce the failure, with no `environment differs` warning, can still be a path problem. A bundle does not record the program's command line or working directory, and a JVM reads its own paths.
+
+- Check that the JDK install, the jar and the working directory are at the same absolute paths as when the bundle was recorded.
+- In CI, use a fixed workspace path: a fixed checkout directory, a container with the JDK at a fixed path, or a path without per-job names.
+- If the paths must change, record again.
+
 ## SQLite busy
 
 Hairspring keeps results in a SQLite file (`.hairspring/hairspring.db`), in WAL mode. SQLite allows one writer at a time. The project's documentation says two processes confirming at once can get `SQLITE_BUSY` and should retry. SQLite's own wording is `database is locked`. The store waits for a busy writer for a fixed timeout before it gives up, so you should see this only when several `hairspring` processes write to the same `--db` at once. Run them one after another, or give each its own `--db`.

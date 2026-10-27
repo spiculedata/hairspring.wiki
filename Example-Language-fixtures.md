@@ -143,7 +143,7 @@ Each trial runs the program under Hermit with a different scheduler seed. The pr
 
 ## What to look at
 
-- **The status of each language** is in the support matrix: C, C++, Go and Rust are "Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere."; Python, Java and .NET are "Not supported on this build: the probe program did not complete under Hermit." That is a statement about running those runtimes under Hermit, not about the SDKs, which work natively.
+- **The status of each language** is in the support matrix: C, C++, Go and Rust are "Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere."; Java is supported only on a Java-specific configuration (see [[Guest-SDKs-by-Language]]); Python and .NET are "Not supported on this build: the probe program did not complete under Hermit." That is a statement about running those runtimes under Hermit, not about the SDKs, which work natively.
 - **Compilers.** For C++, clang++ is the recommended compiler; g++ builds and reports too because every SDK call in the fixture is in an ordinary function, not in a template or other inline function.
 - **Why `exit 0`.** The verdict is the report, so a harness can tell a property failure from a crash.
 

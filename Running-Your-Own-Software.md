@@ -21,16 +21,24 @@ Read [[Installation]] and [[Your-First-Run]] first. Words such as target, trial,
 > | Go | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
 > | Rust | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
 > | Python | Not supported on this build: the probe program did not complete under Hermit. |
-> | Java | SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit. |
+> | Java | Supported on a Java-specific configuration: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build) with `skid_margin = 35` (the other languages: 25), JVM flags `-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`, Temurin 21.0.12.1, and a reduced fixture (50 iterations per worker instead of 1,000); not tested elsewhere. |
 > | .NET | SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit. |
 >
 > "Supported" means passed on **one configuration and no other**: Ubuntu 24.04.5 LTS, kernel 6.17.0-42-generic, one bare-metal host with an Intel Xeon E5-1410 v2 (Ivy Bridge) CPU, a pinned Hermit build run as root, `hairspring 0.1.0`, chaos mode with `max_timeslice_ns = 100000` and `skid_margin = 25`. The results apply only to that configuration. The project makes no claim about other hosts, kernels or Hermit builds.
 >
+> The Java notes in the matrix: Trials take about 210 s as run (up to three at once; about 105 s alone); suited to nightly runs. Replaying a recorded run matched only from the same paths as the recording (JDK install, program jar and working directory). At `skid_margin = 25` the probe program did not complete under Hermit. Java used `skid_margin = 35` and the JVM flags above, and was measured on 2026-10-26 and 2026-10-27.
+>
 > For Go, 3 of the 400 trials in that acceptance run (1 in the failing arm, 2 in the passing arm) gave no verdict and are not counted.
 
-So: if your program is written in C, C++, Go or Rust and you have a Linux x86-64 machine like the one above, you are in tested territory, with the caveat that it was tested on one machine. If it is written in Python, Java or .NET, the SDKs exist and work natively, but the programs did not complete under Hermit on that build, so do not expect the `process` backend to work for them. A program that is not written in any of those languages is untested.
+So: if your program is written in C, C++, Go or Rust and you have a Linux x86-64 machine like the one above, you are in tested territory, with the caveat that it was tested on one machine. If it is written in Java, it is supported only on the Java-specific configuration in the table above (`skid_margin = 35`, the interpreter-only JVM flags, a reduced fixture, slow trials); see "Java and other JVM programs" below. If it is written in Python or .NET, the SDKs exist and work natively, but the programs did not complete under Hermit on that build, so do not expect the `process` backend to work for them. A program that is not written in any of those languages is untested.
 
 Also read [[Limits-and-Honesty]]. In particular: a trial that times out is inconclusive, never a pass, and a pass with a small budget says only that those seeds did not fail.
+
+## Java and other JVM programs
+
+A JVM reads the text of its own paths: the JDK install, the class path and the working directory. A bundle does not record the command line or the working directory, so replay runs whatever the current configuration says. Keep the JDK install, the jar and the working directory at the same absolute paths for recording and for replay. In CI, use a fixed workspace path: a fixed checkout directory, a container with the JDK at a fixed path, or a path without per-job names. Re-record if the paths must change.
+
+The Java configuration in the support matrix used `skid_margin = 35` and the JVM flags `-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`. These are set in the target in `hairspring.toml`: `skid_margin` with the other scheduler keys, and the flags on the `java` command line. Nothing in this section was run here; it needs Linux x86-64 and Hermit.
 
 ## The ways to describe a target
 

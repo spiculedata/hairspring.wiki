@@ -31,7 +31,7 @@ which languages have passed our acceptance test under Hermit, and on what. It st
 | Go | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
 | Rust | Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. |
 | Python | Not supported on this build: the probe program did not complete under Hermit. |
-| Java | SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit. |
+| Java | Supported on a Java-specific configuration: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build) with `skid_margin = 35` (the other languages: 25), JVM flags `-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`, Temurin 21.0.12.1, and a reduced fixture (50 iterations per worker instead of 1,000); not tested elsewhere. |
 | .NET | SDK and fixture available. Not supported on this build: the probe program did not complete under Hermit. |
 
 Notes from the matrix:
@@ -39,6 +39,7 @@ Notes from the matrix:
 - **C++**: passed separately with clang++ and with g++.
 - **Go**: 3 of the 400 trials (1 in the failing arm, 2 in the passing arm) gave no verdict and are not counted.
 - **Rust**: the probe program passed, and the acceptance test passed.
+- **Java**: Trials take about 210 s as run (up to three at once; about 105 s alone); suited to nightly runs. Replaying a recorded run matched only from the same paths as the recording (JDK install, program jar and working directory). At `skid_margin = 25` the probe program did not complete under Hermit.
 
 ### The one configuration
 
@@ -47,8 +48,10 @@ From the support matrix, exactly: every result above was measured on this config
 - Ubuntu 24.04.5 LTS, kernel 6.17.0-42-generic.
 - One bare-metal host with an Intel Xeon E5-1410 v2 (Ivy Bridge) CPU.
 - Hermit executable with SHA-256 `666a8713d510bcd57cf2ea4c419c23368f8e7f5fb6c279a7b4766a142e62674a`, run as root.
-- `hairspring 0.1.0` (engine commit `1bae6f7`), chaos mode with `max_timeslice_ns = 100000` and `skid_margin = 25`.
+- `hairspring 0.1.0` (engine commit `1bae6f7`), chaos mode with `max_timeslice_ns = 100000` and `skid_margin = 25` (Java: see below).
 - Measured between 2026-10-21 and 2026-10-25.
+- Java used `skid_margin = 35` and the JVM flags above.
+- Java was measured on 2026-10-26 and 2026-10-27.
 
 "The results apply only to that configuration. We make no claim about other hosts, kernels or Hermit builds."
 
@@ -57,8 +60,8 @@ From the support matrix, exactly: every result above was measured on this config
 - **"Supported"** has a narrow meaning: the language passed the acceptance test on that one configuration. It is not a
   promise that it will work on your machine, kernel or Hermit build. It may well work; it has not been measured.
 - **"Not supported on this build"** means the probe program did not complete under the pinned Hermit build. It is a
-  statement about that build and configuration, not a judgement that the language can never work. The Python, Java and
-  .NET SDKs and fixtures exist and are documented.
+  statement about that build and configuration, not a judgement that the language can never work. The Python and .NET
+  SDKs and fixtures exist and are documented.
 - **No SDK is needed to run a program.** The `process` backend runs any Linux command and treats a non-zero exit as a
   failure. Whether a given runtime behaves under Hermit is a separate question from whether an SDK exists for it.
 
@@ -121,6 +124,14 @@ and states that "nothing here says they are harmless, rare in general or unrelat
 - A package upgrade that changes the dynamic loader can stop an old bundle replaying. Replay detects this and refuses,
   rather than reporting a misleading pass.
 - Moving to another machine means recording again.
+- **A bundle does not record the program's command line or working directory.** Replay runs the command and directory from the
+  current configuration. A program whose behaviour depends on the text of its own paths can follow a different schedule when
+  the same files run from a differently named directory, and the replay then reads as a mismatch even though the recorded
+  environment matches. This has been seen with a JVM, where the install path, the class path and the working directory are
+  part of what the program reads. Replay from the same absolute paths as the recording.
+- **Java is supported only on its own configuration:** `skid_margin = 35` (the other languages: 25), interpreter-only JVM
+  flags (`-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`), a reduced fixture (50 iterations
+  per worker instead of 1,000), and slow trials (about 210 s as run, about 105 s alone). It was not tested elsewhere.
 - Instrumentation (an SDK, or Hermit logging) changes the schedule compared with an uninstrumented program.
 
 ## Inconclusive is not pass

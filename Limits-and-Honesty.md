@@ -43,7 +43,7 @@ Notes from the matrix:
 
 ### The one configuration
 
-From the support matrix, exactly: every result above was measured on this configuration and no other.
+From the support matrix, exactly: every result above except Java's was measured on this configuration and no other (Java's exceptions are the last two bullets).
 
 - Ubuntu 24.04.5 LTS, kernel 6.17.0-42-generic.
 - One bare-metal host with an Intel Xeon E5-1410 v2 (Ivy Bridge) CPU.
@@ -131,7 +131,7 @@ and states that "nothing here says they are harmless, rare in general or unrelat
   part of what the program reads. Replay from the same absolute paths as the recording.
 - **Java is supported only on its own configuration:** `skid_margin = 35` (the other languages: 25), interpreter-only JVM
   flags (`-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`), a reduced fixture (50 iterations
-  per worker instead of 1,000), and slow trials (about 210 s as run, about 105 s alone). It was not tested elsewhere.
+  per worker instead of 1,000), and slow trials (about 210 s as run (up to three at once; about 105 s alone)). It was not tested elsewhere.
 - Instrumentation (an SDK, or Hermit logging) changes the schedule compared with an uninstrumented program.
 
 ## Inconclusive is not pass

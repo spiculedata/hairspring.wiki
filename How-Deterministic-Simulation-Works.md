@@ -247,7 +247,7 @@ This is the most important section for using Hairspring well.
 - **A different machine or Hermit build is a different schedule.** The quick start says: "If you move from one machine
   to another, expect to record again." A rebuilt Hermit is not expected to have the same hash, and bundles record it.
 - **Instrumentation changes the schedule.** Adding an SDK or turning on logging changes what the program does at the
-  system-call level. The showcases label SDK builds `T2_instrumented` for this reason, and a target with Hermit logging
+  system-call level. The showcases label SDK builds `instrumented` for this reason, and a target with Hermit logging
   enabled cannot be confirmed.
 - **macOS has no system-level determinism.** There is no supported path. Apple Silicon cannot run Hermit, and Hermit is
   x86-64 Linux only. macOS gets levels 1 and 2.

@@ -33,7 +33,7 @@ Things to know, all from the README and architecture document:
 - On a `process` or `wasm` target, a trial is one seed. On a `sim` target, a trial is one exploration round of up to
   100,000 steps, and the rounds share `--budget-steps`. A default simulation budget (200,000 steps) runs only two
   rounds, so raise `--budget-steps` to run more.
-- The exit code is 1 when any trial was a violation, and 130 when Ctrl-C stopped the sweep (the run is left `cancelled`, the trials already judged are kept and the Hermit processes are killed).
+- The exit code is 1 when any trial was a violation, and 130 when Ctrl-C was pressed while the command ran (a run it stopped is left `cancelled` with the trials already judged kept and the Hermit processes killed; a run that had already finished stands as stored).
 - Over HTTP, send `"mode": "sweep"` to `POST /api/runs`; over MCP, pass `mode` and `max_trials` to `start_run`.
 
 ### Reading a sweep report

@@ -198,7 +198,7 @@ bash scripts/install-hermit.sh install --install-toolchain
 
 `--install-toolchain` lets the script run `rustup toolchain install nightly-2026-07-12` for you. Without it, a missing toolchain is an error that prints the command. Use `--dry-run` first to see the plan; it verifies the pins and the build prerequisites and builds nothing.
 
-Hermit is a third-party project that Hairspring does not control. The installer builds a **pinned fork** at a **pinned commit**, with one small patch: The pins live in one file, `scripts/hermit.pin`, which the installer reads; it stops with an error if the file is missing or malformed.
+Hermit is a third-party project that Hairspring does not control. The installer builds a **pinned fork** at a **pinned commit**, with one small patch. The pins live in one file, `scripts/hermit.pin`, which the installer reads; it stops with an error if the file is missing or malformed. What it uses and checks:
 
 - the fork is `github.com/spiculedata/hermit` (a fork of `rrnewton/hermit`), checked out at one commit and verified after checkout;
 - the replay patch, `examples/glibc-condlock/experiment/patches/hermit-25781c5-replay-backport.diff`, is verified by its sha256 before anything is cloned, and must apply;

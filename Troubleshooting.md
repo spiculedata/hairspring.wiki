@@ -62,7 +62,7 @@ A passing doctor says the prerequisites are met. It does not run a program under
 | ``... `skid_margin` must be 1-10000`` (**ran**) | 0 or too large |
 | `... scheduler options (heuristic, chaos, ...), hang_is_violation and parallelism are only valid for kind = "process"` (**ran**) | You put process-only keys on a `sim` target |
 | `error: no stored run `run_...`` / `error: `...` is not a readable bundle file or a stored bundle hash` (**ran**) | Wrong id or path, or a different `--db` / working directory. Results live in `.hairspring/hairspring.db` in the directory you ran in |
-| ``error: no backend available for target kind ``confirm` is not supported by the sim backend` `` (**ran**) | `confirm` is for `process` targets. The stray backticks are in the message |
+| ``error: no backend available for target kind ``confirm` is not supported by the sim backend` `` (**ran**) | `confirm` is for `process` targets only: a simulation (`sim`) target cannot be confirmed. The stray backticks are in the message |
 | `error: cannot start the server: refusing to listen on a non-loopback address without API tokens; configure at least one token` (**ran**) | `hairspring serve --addr` something other than loopback needs tokens ([SECURITY.md](https://github.com/spiculedata/hairspring/blob/main/SECURITY.md)) |
 
 ## Timeouts
@@ -120,7 +120,7 @@ A replay that does not reproduce the failure, with no `environment differs` warn
 
 ## SQLite busy
 
-Hairspring keeps results in a SQLite file (`.hairspring/hairspring.db`), in WAL mode. SQLite allows one writer at a time. The project's documentation says two processes confirming at once can get `SQLITE_BUSY` and should retry. SQLite's own wording is `database is locked`. The store waits for a busy writer for a fixed timeout before it gives up, so you should see this only when several `hairspring` processes write to the same `--db` at once. Run them one after another, or give each its own `--db`.
+Hairspring keeps results in a SQLite file (`.hairspring/hairspring.db`), in WAL mode. SQLite allows one writer at a time. A write takes the write lock when its transaction begins and waits up to 5 seconds for another writer to finish. If the file is still locked after that, the error reads `storage error: database is locked` (SQLite's `SQLITE_BUSY`) and the command should be retried. The store waits for a busy writer for a fixed timeout before it gives up, so you should see this only when several `hairspring` processes write to the same `--db` at once. Run them one after another, or give each its own `--db`.
 
 ## Ctrl-C and stray processes
 

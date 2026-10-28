@@ -112,7 +112,9 @@ hairspring confirm <run-id | failure-id | bundle>
 ```
 
 For a run or failure id, every check is stored in the database. For a bundle file it is only printed. Confirmation is
-supported by the `process` backend; other backends report that `confirm` is not supported.
+supported by the `process` backend only. A simulation (`sim`) target cannot be confirmed, in a sweep or a search: the
+command stops with ``error: no backend available for target kind ``confirm` is not supported by the sim backend` ``
+(the stray backticks are in the message) and nothing is stored.
 
 ### The checks
 
@@ -172,7 +174,8 @@ and the page says plainly that the other hits "are counted and listed, and were 
 - **Do not put credentials in a target's arguments.** The stored command is a record of the invocation, shown to every
   reader of the check, and it is not redacted. It is also not a line you can paste into a shell to repeat the check.
 - **Ctrl-C** on `hairspring confirm` records nothing for that confirmation and may leave Hermit child processes running.
-- **SQLite** allows one writer at a time: two processes confirming at once may get `SQLITE_BUSY` and should retry.
+- **SQLite** allows one writer at a time. A write waits up to 5 seconds for another process to finish; if the file is
+  still locked it fails with `storage error: database is locked` and should be retried.
 
 ## Honest limits
 
@@ -181,6 +184,12 @@ Stated in the repository's own documents:
 - **Sweep violations cannot all be confirmed.** A sweep stores a failure row only for the lowest failing seed. The other
   failing seeds have no failure row, so the confirmation pipeline cannot confirm them, and a run in that position can
   open no claim at all. The determinism document lists this as a known limitation, not implemented.
+- **Simulation targets cannot be confirmed.** The simulation backend answers "`confirm` is not supported by the sim
+  backend", so a failing seed from a `sim` sweep can be read and replayed but not confirmed.
+- **A passing sweep's step count is the worker's own figure.** The server does not work it out. It is used only to
+  decide whether a sweep that holds fewer rows than its budget stopped at its step limit, so a worker that reports
+  steps it did not spend can make a short sweep look as if it reached the limit. For a failed sweep the figure is
+  ignored and only the server's clock counts.
 - **Confirmations run where the engine is**: the CLI's own process or the server's embedded engine. A remote worker does
   not run confirmations yet.
 - **Trust.** Figures from workers an administrator has not marked as trusted are shown labelled "unverified worker

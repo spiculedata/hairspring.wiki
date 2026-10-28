@@ -157,6 +157,7 @@ We did not test what remains after Ctrl-C or a kill. It is plausible that a dire
 | Symptom | Likely cause |
 |---|---|
 | No `HAIRSPRING_EVENT` lines when you run the program natively | Java and .NET start the SDK on first use; a program that never touches it reports nothing. Go: `os.Exit` and a panic bypass the report (use `hs.Main`). Or `HAIRSPRING_EVENTS=off` is set |
+| `A compatible .NET SDK was not found` when you build the .NET SDK or its fixture in a clone | The clone's `global.json` pins the .NET SDK to one exact version (10.0.402) and does not roll forward to a newer one. Install that SDK, or build from outside the clone |
 | A property is missing from the report | In Python, Java and .NET a site that never runs is invisible, not unmet; declare it up front ([[Guest-SDKs-by-Language]]) |
 | Evaluations from a child process are missing in Python | `fork`ed children's evaluations are silently lost; use `spawn` |
 | `hairspring: incomplete catalog: <n> evaluation(s) ran at call sites that are missing from the catalog section` on stderr (**source**) | The C SDK saw call sites outside its catalogue section, typically C++ templates under g++. Use clang for C++, or keep call sites in ordinary functions |

@@ -230,6 +230,8 @@ The SDK is managed C# for `net10.0`, using only the base class library. The docu
 </ItemGroup>
 ```
 
+Inside a clone of the repository, `global.json` pins the .NET SDK to one exact version (10.0.402, no roll forward). If your machine has a different SDK, `dotnet` stops with "A compatible .NET SDK was not found" and names the version it wants: install that version. A project outside the clone is not affected.
+
 ```csharp
 using static Hairspring.Hs;
 

@@ -33,7 +33,7 @@ Things to know, all from the README and architecture document:
 - On a `process` or `wasm` target, a trial is one seed. On a `sim` target, a trial is one exploration round of up to
   100,000 steps, and the rounds share `--budget-steps`. A default simulation budget (200,000 steps) runs only two
   rounds, so raise `--budget-steps` to run more.
-- The exit code is 1 when any trial was a violation.
+- The exit code is 1 when any trial was a violation, and 130 when Ctrl-C stopped the sweep (the run is left `cancelled`, the trials already judged are kept and the Hermit processes are killed).
 - Over HTTP, send `"mode": "sweep"` to `POST /api/runs`; over MCP, pass `mode` and `max_trials` to `start_run`.
 
 ### Reading a sweep report
@@ -86,8 +86,10 @@ Two details matter when you read the figures:
 
 - A violation counts toward the rate whether or not its reruns matched. The rerun note is information about that
   trial, not a filter.
-- Only the **lowest failing seed** gets a full report with a trace and a replayable bundle. The other failing seeds are
-  named and stored as trial rows.
+- The **lowest failing seed** gets a full report with a trace and a replayable bundle, and so does each later seed at
+  which a different property failed for the first time (at most 16 in all). Two properties that first fail at the same
+  seed share one report; a property that fails again at a later seed does not get another. `hairspring test` writes a
+  bundle file for each. The other failing seeds are named and stored as trial rows.
 
 ### What a sweep rate means, and does not
 
@@ -173,7 +175,7 @@ and the page says plainly that the other hits "are counted and listed, and were 
   different schedule, so it cannot count toward the reruns (the check becomes `inconclusive` with a caveat).
 - **Do not put credentials in a target's arguments.** The stored command is a record of the invocation, shown to every
   reader of the check, and it is not redacted. It is also not a line you can paste into a shell to repeat the check.
-- **Ctrl-C** on `hairspring confirm` records nothing for that confirmation and may leave Hermit child processes running.
+- **Ctrl-C** on `hairspring confirm` stops the confirmation, kills the Hermit processes it started and exits 130. The checks that finished are stored and the rest are recorded as skipped, so an interrupted confirmation does not lift or withdraw an earlier finding.
 - **SQLite** allows one writer at a time. A write waits up to 5 seconds for another process to finish; if the file is
   still locked it fails with `storage error: database is locked` and should be retried.
 
@@ -181,9 +183,11 @@ and the page says plainly that the other hits "are counted and listed, and were 
 
 Stated in the repository's own documents:
 
-- **Sweep violations cannot all be confirmed.** A sweep stores a failure row only for the lowest failing seed. The other
-  failing seeds have no failure row, so the confirmation pipeline cannot confirm them, and a run in that position can
-  open no claim at all. The determinism document lists this as a known limitation, not implemented.
+- **A sweep stores at most 16 failure rows.** It stores one for the lowest failing seed and one for each later seed at
+  which a property failed for the first time, so each can be put through `hairspring confirm <run-id>`, which confirms
+  every failure of the run. A property whose first failing seed comes after the sixteenth row has no row, and the run
+  can open no claim. A failure that names no property (a non-zero exit, or a `HAIRSPRING_VIOLATION:` line) only has the
+  row of the lowest failing seed. A sweep does not confirm these rows by itself when it ends.
 - **Simulation targets cannot be confirmed.** The simulation backend answers "`confirm` is not supported by the sim
   backend", so a failing seed from a `sim` sweep can be read and replayed but not confirmed.
 - **A passing sweep's step count is the worker's own figure.** The server does not work it out. It is used only to

@@ -382,7 +382,7 @@ Here is a real sweep summary, from a built-in simulation target:
 - Timeouts (`inconclusive`), trials whose SDK report was unusable (`unusable`) and host failures (`infra`) are listed apart. They are never in the denominator and never counted as passes.
 - The rate is `hits` over *rated* trials with a Wilson 95% interval. With no hits you get an upper bound instead.
 - The failing seeds listed are the lowest ones. Up to the first ten violations are each confirmed by re-running their seed; the row says how many reruns gave the same output (`same-output reruns k/n`), or that the confirmation was skipped.
-- A sweep exits 1 if any trial was a violation, and also ends at `--budget-secs`; if it ends before its trial budget the report says so.
+- A sweep exits 1 if any trial was a violation, 130 if Ctrl-C stopped it, and also ends at `--budget-secs`; if it ends before its trial budget the report says so.
 - A rate describes the setup it was measured in: your program, your Hermit build, your scheduler settings, your seed range. It is not a rate of anything else.
 
 More in [[Sweeps-and-Confirmation]].

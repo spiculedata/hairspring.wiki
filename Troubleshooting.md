@@ -124,20 +124,24 @@ Hairspring keeps results in a SQLite file (`.hairspring/hairspring.db`), in WAL 
 
 ## Ctrl-C and stray processes
 
-`hairspring test` and `hairspring confirm` on the command line have **no signal handling**. The project's documentation says Ctrl-C stops `hairspring`, records nothing for an unfinished confirmation, and may leave Hermit child processes running. If your fan is spinning after an interrupted run:
+Ctrl-C on `hairspring test` and `hairspring confirm` is handled. The first Ctrl-C cancels the run in progress, kills the Hermit process of every trial that is running (and anything that process started), starts no further trial, prints a line beginning `hairspring: interrupted`, and exits with status **130**. A `test` run is left in the state `cancelled` in `hairspring results`, with the trials already judged kept. An interrupted `confirm` stores the checks that finished and records the rest as skipped. A second Ctrl-C ends `hairspring` straight away, as before. `hairspring serve` and `hairspring worker` do not change: Ctrl-C ends them in the usual way.
+
+We tested this with a fake `hermit` script on a Mac (sending SIGINT to the command and checking that the script's process and its child were gone). We did not run it against real Hermit, which needs Linux x86-64.
+
+If your fan is still spinning after an interrupted run, for example after a `kill -9` of `hairspring` (which cannot be handled) or after a second Ctrl-C:
 
 ```bash
 pgrep -af hermit      # list Hermit processes and their command lines
 pkill -f hermit       # stop them (check the list first: this matches every Hermit on the machine)
 ```
 
-Those two commands are ordinary Linux tools, not part of Hairspring; use whatever you normally use to find and stop processes. Cancelling through the server (REST, MCP or the UI) is different: it uses the progress callback and records `skipped`.
+Those two commands are ordinary Linux tools, not part of Hairspring; use whatever you normally use to find and stop processes. Cancelling through the server (REST, MCP or the UI) uses the progress callback and records `skipped`.
 
 ## Leftovers in temporary directories
 
 Hairspring keeps Hermit's per-trial summary files in a private directory below `/dev/shm` when that exists (mode 0700, named `hairspring-<uid>-<pid>`, with files named `<seed>-<hex>.json`). In the code we read, a trial removes its summary file whether it finished, failed to start or timed out, and the directory is removed when the run ends normally. The directory must be outside `/tmp`, because Hermit gives the guest its own `/tmp`.
 
-We did not test what remains after Ctrl-C or a kill. It is plausible, from the missing signal handling, that a directory named for a dead process can be left behind; that is an inference, not something we have seen. If you want to tidy, make sure no `hairspring` is running first, and do not touch a directory whose pid belongs to a live process. Bundles and the results database are different: they live in `.hairspring/` in the directory you ran in, and are kept on purpose.
+We did not test what remains after Ctrl-C or a kill. It is plausible that a directory named for a dead process can be left behind, particularly after a `kill -9`; that is an inference, not something we have seen. If you want to tidy, make sure no `hairspring` is running first, and do not touch a directory whose pid belongs to a live process. Bundles and the results database are different: they live in `.hairspring/` in the directory you ran in, and are kept on purpose.
 
 ## SDK output not showing up
 

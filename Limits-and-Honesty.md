@@ -169,8 +169,9 @@ From the README and architecture document:
 - The simulated Dapr sidecar implements a subset only: no bindings, secrets, actors, workflows or gRPC.
 - An older release refuses a database written by a newer schema version. Back up before upgrading, and stop older
   servers and workers first.
-- A sweep stores a failure row only for its lowest failing seed, so other failing seeds in a sweep cannot be put through
-  the confirmation pipeline (see [[Sweeps-and-Confirmation]]).
+- A sweep stores at most 16 failure rows: one for its lowest failing seed and one for each later seed at which a
+  property failed for the first time. A property whose first failing seed comes later has no row to confirm (see
+  [[Sweeps-and-Confirmation]]).
 
 ## Why this page exists
 

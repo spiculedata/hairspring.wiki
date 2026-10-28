@@ -56,7 +56,7 @@ FAILED  pubsub-buggy (sim)
 
 The eight characters at the end of the bundle's file name may differ from ours.
 
-The command exits with status **1**, which means "a property was violated". The other statuses are 0 (everything passed), 2 (an error) and 3 (inconclusive).
+The command exits with status **1**, which means "a property was violated". The other statuses are 0 (everything passed), 2 (an error) and 3 (inconclusive). Ctrl-C ends the command with 130 and leaves the run cancelled.
 
 ## 3. Read the output
 

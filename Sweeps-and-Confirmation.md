@@ -88,7 +88,9 @@ Two details matter when you read the figures:
   trial, not a filter.
 - The **lowest failing seed** gets a full report with a trace and a replayable bundle, and so does each later seed at
   which a different property failed for the first time (at most 16 in all). Two properties that first fail at the same
-  seed share one report; a property that fails again at a later seed does not get another. `hairspring test` writes a
+  seed share one report; a property that fails again at a later seed does not get another. One exception: if the lowest
+  failing seed is a failure that names no property (a non-zero exit, or a `HAIRSPRING_VIOLATION:` line), a property that
+  fails at a later seed still gets its own report. `hairspring test` writes a
   bundle file for each. The other failing seeds are named and stored as trial rows.
 
 ### What a sweep rate means, and does not
@@ -175,7 +177,7 @@ and the page says plainly that the other hits "are counted and listed, and were 
   different schedule, so it cannot count toward the reruns (the check becomes `inconclusive` with a caveat).
 - **Do not put credentials in a target's arguments.** The stored command is a record of the invocation, shown to every
   reader of the check, and it is not redacted. It is also not a line you can paste into a shell to repeat the check.
-- **Ctrl-C** on `hairspring confirm` stops the confirmation, kills the Hermit processes it started and exits 130. The checks that finished are stored and the rest are recorded as skipped, so an interrupted confirmation does not lift or withdraw an earlier finding.
+- **Ctrl-C** on `hairspring confirm` stops the confirmation, kills the processes still in the guest's process group (as a timeout does; a child that calls `setsid` escapes) and exits 130. The checks that finished are stored, and the check that was running and the rest are recorded as skipped, so an interrupted confirmation does not lift or withdraw an earlier finding.
 - **SQLite** allows one writer at a time. A write waits up to 5 seconds for another process to finish; if the file is
   still locked it fails with `storage error: database is locked` and should be retried.
 
@@ -187,7 +189,7 @@ Stated in the repository's own documents:
   which a property failed for the first time, so each can be put through `hairspring confirm <run-id>`, which confirms
   every failure of the run. A property whose first failing seed comes after the sixteenth row has no row, and the run
   can open no claim. A failure that names no property (a non-zero exit, or a `HAIRSPRING_VIOLATION:` line) only has the
-  row of the lowest failing seed. A sweep does not confirm these rows by itself when it ends.
+  row of the lowest failing seed. A sweep does not run the confirmation pipeline by itself: each row carries only the sweep's own rerun note, and `hairspring confirm <run-id>` does the full confirmation of every row.
 - **Simulation targets cannot be confirmed.** The simulation backend answers "`confirm` is not supported by the sim
   backend", so a failing seed from a `sim` sweep can be read and replayed but not confirmed.
 - **A passing sweep's step count is the worker's own figure.** The server does not work it out. It is used only to

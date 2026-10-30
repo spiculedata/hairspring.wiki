@@ -141,6 +141,16 @@ hairspring test at-c-buggy --seed 1
 
 Each trial runs the program under Hermit with a different scheduler seed. The program always exits 0; the verdict comes from the property reported through the SDK. A trial that does not finish within `trial_timeout_secs` is reported as inconclusive, never as a pass. A small budget may or may not hit the race, so a pass with a small budget says only that those seeds did not fail. Raise `max_trials`, or run `fixed` for comparison. Replay a bundle with `hairspring replay .hairspring/bundles/<bundle>.hairspring`.
 
+## A second Java fixture: a small service
+
+Alongside the bare race, `examples/language-fixtures/java/svc` holds a Java program shaped more like a small service (`svc.jar`, class `langsvc.Main`, the Java SDK built in). It takes the same arguments as the Java fixture (`buggy`, `fixed`, `wide` and `--k=N`, default 1,000) and prints the same final line.
+
+- **What it does.** Four client threads each send K transfers. Every transfer is sent twice, and a client that times out sends another copy with a longer deadline. A pool of three worker threads applies the copies to a small in-memory ledger behind a lock, with an idempotency table that should make a repeated transfer harmless. A timer thread samples the queue depth. Request deadlines read the monotonic clock in one file only.
+- **The planted bug.** In `buggy`, the idempotency check and the write of the key are separate steps, so two copies handled at the same moment can both be applied and the total ends above 4 x K. `fixed` claims the key atomically first. `wide` is `buggy` with a ten times longer gap.
+- **The property** is `java.counter_exact`: the ledger applied exactly 4 x K transfers.
+- **Try it natively** (needs a JDK 21; run from `examples/language-fixtures`): `make -C java svc-test`. On our Mac it took about a minute and a half. With the default flags and with the second flag profile, `buggy` failed the property in 50 of 50 runs and `fixed` in 0 of 50.
+- **What it is not.** There is no network, file or database traffic, the bug is planted and known in advance, and the property is still a count equality. Running it under Hermit needs Linux x86-64; that was not run here, and it is not a statement about how Java behaves under Hermit.
+
 ## What to look at
 
 - **The status of each language** is in the support matrix: C, C++, Go and Rust are "Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere."; Java is supported only on a Java-specific configuration (see [[Guest-SDKs-by-Language]]); Python and .NET are "Not supported on this build: the probe program did not complete under Hermit." That is a statement about running those runtimes under Hermit, not about the SDKs, which work natively.

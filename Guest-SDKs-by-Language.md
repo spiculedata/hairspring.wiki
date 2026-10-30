@@ -12,6 +12,8 @@ All the SDKs speak the same protocol (the [guest protocol](https://github.com/sp
 | `reachable` | never | never hit in any trial |
 | `unreachable` | hit at least once | never |
 
+The command line and the server say "UNMET" for a run-level gap. The web UI, in builds made from the current source, says "Never reached".
+
 Each evaluation can carry up to four integer **witness values**, kept from the first true and the first false evaluation.
 
 **Two things apply to every SDK.**

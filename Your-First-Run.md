@@ -176,6 +176,8 @@ hairspring serve
 
 The server listens on `http://127.0.0.1:7878` and prints where its REST API (`/api`), MCP endpoint (`/mcp`) and web UI (`/`) are. With no tokens configured it accepts only loopback connections. The release binary includes the UI; a source build includes it only if you ran `make ui` first. We checked that the server starts, that `/` serves the UI page, and that `GET /api/targets` and `POST /api/runs` work. Stop it with Ctrl-C.
 
+The web UI words its results plainly, in builds made from the current source (the released binary may still carry an older UI build with older wording). A run that found nothing shows "No failure seen" with its trial count, or "Stopped early" when it ended before its limit; it is never just "passed". A property reads "Failed", "Held" or "Never reached", and a replay reads "Failed again on replay" or "Did not fail on replay", which is one replay and not a confirmation. We checked these states against test data in a browser, not against a live run here.
+
 ## 10. Clean up
 
 ```bash

@@ -129,6 +129,8 @@ command stops with ``error: no backend available for target kind ``confirm` is n
 | `fixed_control` (`--control <target>`) | runs the same seed and flags on a second target that runs your fixed build | the fixed build is clean at that seed |
 | `strict_verify` (`--strict-verify`) | runs Hermit's own strict determinism verification (two runs) | Hermit's result file says the runs matched bit for bit |
 
+A strict verify stages a `.hermit-verify-summary-XXXXXX` file in the target's working directory and removes it on normal exit; if Hermit is killed (for example by a timeout) the file stays behind. Run `confirm` from a working directory that is not shared and does not hold evidence, and see [[Troubleshooting]] for clean-up.
+
 Each check ends as `pass`, `fail`, `inconclusive` or `skipped`. A rerun that cannot be judged (a timeout, a Hermit
 fault, an events fault) is counted apart and is never a pass or a miss. A check that did not run because you cancelled
 or the wall budget (`--wall-secs`, at most 600) ran out is `skipped`, with the reason.

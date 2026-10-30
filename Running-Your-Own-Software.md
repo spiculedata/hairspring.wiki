@@ -402,7 +402,7 @@ hairspring confirm <failure id> --control seats-fixed --strict-verify
 | `same_seed_rerun` | the seed run again `--reruns` times (default 3, at most 10); passes when every rerun fails the same way (same property, same behaviour hash, same schedule fingerprint) |
 | `bundle_replay` | the bundle replayed with the environment check; passes when the failure repeats |
 | `fixed_control` (`--control TARGET`) | the same seed and flags on a second target that runs the fixed build; passes when the fixed build does not fail. It never says "the same interleaving": a different build is a different schedule |
-| `strict_verify` (`--strict-verify`) | Hermit's own strict determinism verify (two more runs); either exit status of your program is accepted |
+| `strict_verify` (`--strict-verify`) | Hermit's own strict determinism verify (two more runs); either exit status of your program is accepted; it passes only if the runs matched and your program failed in the verify the way the recording did |
 
 Each check ends as `pass`, `fail`, `inconclusive` or `skipped`. The finding moves from `candidate` to `rerun_repeated` to `confirmed` to `verified`, or ends as `not_reproducible` or `control_failed`. Exit status: **1** confirmed or verified (the failure repeats); **0** not reproducible on the environment it was recorded in; **2** error; **3** inconclusive (a check could not run, the environment differs, or the control failed; none of these shows the bug is fixed).
 

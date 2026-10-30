@@ -97,6 +97,8 @@ What it means, neutrally: that run is **infrastructure, not a verdict**. It is n
 | `hermit failed to run the program: ...` (**source**) | Hermit reported an internal failure. Often the program could not be started inside Hermit |
 | `incomplete capture: an output stream was still open Ns after the guest ended (something it started kept it), so output and events may be missing` (**source**) | A child of your program kept the output pipe open |
 | `the guest's events could not be collected: ...` (**source**) | A host-side problem collecting the SDK report; the trial is inconclusive |
+| `the verify run timed out after N s, so it says nothing` (**source**) | The strict verify (`confirm --strict-verify`) was stopped at its time limit, which is twice a single run's time or what is left of `wall_secs` when that is less. The check is **inconclusive**. Raise `trial_timeout_secs` or `wall_secs` |
+| `Hermit could not run the verify: <reason>` (**source**) | The strict verify is **inconclusive**: Hermit did not compare two runs. The reason is Hermit's own, for example `first_run_rejected(exit_code=0)`, followed by `Hermit said:` and the first `Error:` line of its standard error. Hermit's `--verify-allow` is the exit status your program is *required* to have; the strict verify accepts either, so a program that exits 0 can be verified. An older build passed `failure` and could not verify a program that exits 0 |
 | `Inherited descriptor cleanup failed ... close_range` (**source**, quickstart) | Your environment (an emulated or restricted container) does not implement `close_range`. Run on a native Linux host |
 
 ## Replay and environment

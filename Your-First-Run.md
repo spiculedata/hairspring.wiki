@@ -178,6 +178,8 @@ The server listens on `http://127.0.0.1:7878` and prints where its REST API (`/a
 
 The web UI words its results plainly, in builds made from the current source (the released binary may still carry an older UI build with older wording). A run that found nothing shows "No failure seen" with its trial count, or "Stopped early" when it ended before its limit; it is never just "passed". A property reads "Failed", "Held" or "Never reached", and a replay reads "Failed again on replay" or "Did not fail on replay", which is one replay and not a confirmation. We checked these states against test data in a browser, not against a live run here.
 
+The Failures page lists the newest failures first, with the target, message, run and the step counts (original and shortest). It shows at most 50, and says so when it reaches that number. It does not say whether a failure has been confirmed. The Runs page has a form that starts a run through the same API as `POST /api/runs`. You pick a target and a run type: "Find a failure" (a search, which stops at its first failure) or "Measure how often" (a sweep, which runs every trial of its budget and can take a long time). A sweep takes an optional number of trials from 1 to 10,000. The form shows the budget the server will enforce before you start. Starting a run needs a token with the `run` role; without one the server answers 403 and the form says the token cannot start runs. Confirming a failure is not started from the browser. We checked the Failures page and the form in the web tests, not against a live run here.
+
 ## 10. Clean up
 
 ```bash

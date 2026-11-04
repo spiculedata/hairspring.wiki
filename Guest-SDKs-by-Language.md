@@ -60,7 +60,7 @@ The id and message must be string literals; ids are 1 to 128 bytes of `[A-Za-z0-
 
 **Status:** Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. The matrix notes: passed separately with clang++ and with g++.
 
-**Install.** C++ uses the C SDK; the macros work from C++ (`-std=gnu++11` or later). With g++ on x86-64 and aarch64 Linux the call sites are written with inline assembly, so an id, message or file name containing `%`, `{`, `}`, `|`, a double quote or a backslash is a compile error there; clang accepts all but the quote and backslash. Call sites inside templates are supported with both compilers. Tested with g++ 13.3 and clang++ 18 only; not run here under Hermit.
+**Install.** C++ uses the C SDK; the macros work from C++ (`-std=gnu++11` or later). With g++ on x86-64 and aarch64 Linux the call sites are written with inline assembly (a change that is in review and may not be in the SDK you have yet), so an id, message or file name containing `%`, `{`, `}`, `|`, a double quote, a backslash or a control character is a compile error there. Text outside ASCII is accepted on every target, if it is valid UTF-8. Clang accepts all but the quote and backslash. Once the SDK includes that change, call sites inside templates are collected with both compilers. Tested with g++ 13.3 and clang++ 18 only; not run here under Hermit.
 
 ```bash
 make -C sdks/c lib CC=clang
@@ -83,7 +83,7 @@ int main() {
 }
 ```
 
-**Compiler caution.** The C SDK document recommends clang for C++. With g++ 13.3 it observed that call sites inside C++ function templates are not collected, and that a file mixing a call site in an `inline` function with one in an ordinary function does not compile. With g++, keep call sites in ordinary non-inline, non-template functions, as above. Docs: [docs/c-sdk.md](https://github.com/spiculedata/hairspring/blob/main/docs/c-sdk.md#c-templates-and-the-catalog-section).
+**Compiler caution.** With an SDK copy that does not yet have the inline-assembly change, g++ 13.3 does not collect call sites inside C++ function templates, and a file mixing a call site in an `inline` function with one in an ordinary function does not compile; the C SDK document then recommends clang for C++. With such a copy and g++, keep call sites in ordinary non-inline, non-template functions, as above. Docs: [docs/c-sdk.md](https://github.com/spiculedata/hairspring/blob/main/docs/c-sdk.md#c-templates-and-the-catalog-section).
 
 ## Go
 

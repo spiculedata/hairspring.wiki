@@ -36,7 +36,7 @@ Also read [[Limits-and-Honesty]]. In particular: a trial that times out is incon
 
 ## Java and other JVM programs
 
-A JVM reads the text of its own paths: the JDK install, the class path and the working directory. A bundle does not record the command line or the working directory, so replay runs whatever the current configuration says. Keep the JDK install, the jar and the working directory at the same absolute paths for recording and for replay. In CI, use a fixed workspace path: a fixed checkout directory, a container with the JDK at a fixed path, or a path without per-job names. Re-record if the paths must change.
+A JVM reads the text of its own paths: the JDK install, the class path and the working directory. A bundle records hashes of the command line and the working directory (not the paths themselves), and replay runs whatever the current configuration says. If either differs from the recording, replay prints `command line or working directory differs from the recording` and a miss exits 3 (inconclusive). Keep the JDK install, the jar and the working directory at the same absolute paths for recording and for replay. In CI, use a fixed workspace path: a fixed checkout directory, a container with the JDK at a fixed path, or a path without per-job names. Re-record if the paths must change.
 
 The Java configuration in the support matrix used `skid_margin = 35` and the JVM flags `-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`. These are set in the target in `hairspring.toml`: `skid_margin` with the other scheduler keys, and the flags on the `java` command line. Nothing in this section was run here; it needs Linux x86-64 and Hermit.
 

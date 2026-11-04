@@ -124,11 +124,13 @@ and states that "nothing here says they are harmless, rare in general or unrelat
 - A package upgrade that changes the dynamic loader can stop an old bundle replaying. Replay detects this and refuses,
   rather than reporting a misleading pass.
 - Moving to another machine means recording again.
-- **A bundle does not record the program's command line or working directory.** Replay runs the command and directory from the
-  current configuration. A program whose behaviour depends on the text of its own paths can follow a different schedule when
-  the same files run from a differently named directory, and the replay then reads as a mismatch even though the recorded
-  environment matches. This has been seen with a JVM, where the install path, the class path and the working directory are
-  part of what the program reads. Replay from the same absolute paths as the recording.
+- **A bundle records hashes of the program's command line and working directory, not the paths.** Replay always runs the
+  command and directory from the current configuration. A program whose behaviour depends on the text of its own paths can
+  follow a different schedule when the same files run from a differently named directory. This has been seen with a JVM,
+  where the install path, the class path and the working directory are part of what the program reads. Replay now says when
+  either differs from the recording, and a miss then exits 3 (inconclusive); it cannot show the old value, only that it
+  differs. A bundle recorded before these hashes existed says they were not recorded. Replay from the same absolute paths as
+  the recording.
 - **Java is supported only on its own configuration:** `skid_margin = 35` (the other languages: 25), interpreter-only JVM
   flags (`-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`), a reduced fixture (50 iterations
   per worker instead of 1,000), and slow trials (about 210 s as run (up to three at once; about 105 s alone)). It was not tested elsewhere.

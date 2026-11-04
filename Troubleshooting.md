@@ -109,6 +109,8 @@ What it means, neutrally: that run is **infrastructure, not a verdict**. It is n
 |---|---|
 | `warning: environment differs: <field> (recorded X, now Y), ...` (**source**) | The host changed since the bundle was recorded. The replay still runs. If it does not repeat the failure, the trace says the environment differs, and the exit status is 3: not evidence the bug is fixed |
 | `error: environment mismatch: <details>` (exit 2) (**source**) | A `host.loader.*` hash changed (for example a package upgrade regenerated `/etc/ld.so.cache`), so the schedule is unreliable and the replay is refused. `hairspring replay --allow-environment-change` replays anyway and still prints the differences |
+| `warning: command line or working directory differs from the recording (<fields>): ...` (**source**) | The program's command line (`target.command.sha256`) or working directory (`target.cwd.sha256`) is not the recorded one. The replay still runs from the current configuration. If it misses, the trace names this as a possible cause and the exit status is 3 |
+| `warning: target.command.sha256 and target.cwd.sha256 were not recorded: ...` (**source**) | A bundle recorded before these hashes existed. It replays as before; a changed command line or directory would not be noticed |
 | `warning: no environment recorded in this bundle` (**source**) | An older bundle. It replays as before, with nothing to compare |
 | `warning: hermit.path.sha256 was not recorded: a different Hermit build would not be noticed` (**source**) | The bundle has no Hermit hash, so a different Hermit build would go unnoticed |
 
@@ -116,7 +118,7 @@ Hermit's replay depends on the machine: its CPU, kernel and dynamic loader. Movi
 
 ### A Java bundle does not replay
 
-A replay that does not reproduce the failure, with no `environment differs` warning, can still be a path problem. A bundle does not record the program's command line or working directory, and a JVM reads its own paths.
+A replay that does not reproduce the failure can be a path problem, because a JVM reads its own paths. A bundle records hashes of the command line and working directory, and replay warns `command line or working directory differs from the recording` when either changed. A bundle recorded before those hashes existed cannot warn, so the same check applies by hand.
 
 - Check that the JDK install, the jar and the working directory are at the same absolute paths as when the bundle was recorded.
 - In CI, use a fixed workspace path: a fixed checkout directory, a container with the JDK at a fixed path, or a path without per-job names.

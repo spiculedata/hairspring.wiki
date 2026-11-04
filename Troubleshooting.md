@@ -202,6 +202,16 @@ These notes apply to builds made from the current source. They were checked by t
 | **Copy link** or **Copy summary** says it could not copy | The browser refused clipboard access (some require https or a click on the page first). Copy the address from the address bar instead |
 | What is in **Copy summary** | The seed or failure, run and trial numbers, how many properties failed, the first failing property id (escaped and cut short), and the link. It never includes the program's output, failure messages, steps, witness values or the bundle |
 
+## Counts and filters in the web explorer
+
+| Symptom | Likely cause |
+|---|---|
+| A rate shows `0/1000` while another count on the page shows `1,000` | Counts inside a rate are printed as plain digits, matching the server and the command line report. Other counts in the explorer, such as trial totals, use thousands separators |
+| A trial row lists a property as failing but the property table says it was not violated | The **Failed in this trial** column is judged by the kind each trial declared. The property table judges each property by the kind the run saw first, so the two can differ when a property's declared kind changed |
+| The seed list returns a 400 error when filtered by schedule fingerprint | The fingerprint must be 16 to 64 lowercase hexadecimal digits. Anything else is refused instead of returning an empty list |
+
+These notes were checked by the test suites, not on a live run.
+
 ## Still stuck
 
 Read [[Limits-and-Honesty]] and [[Concepts-and-Vocabulary]], and check [[Installation]] for the prerequisites. The repository's own [docs](https://github.com/spiculedata/hairspring/tree/main/docs) are the authority for anything this page paraphrases.

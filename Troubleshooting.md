@@ -187,6 +187,20 @@ We did not test what remains after Ctrl-C or a kill. It is plausible that a dire
 | The coverage section says it could not load coverage | The page says why. A run that is going tries again by itself; for a finished run, reload the page |
 | A line is flat for a long stretch | Nothing new was seen in that stretch of trials. That is not a claim that nothing is left to find |
 
+## The trial page and the failure page in the web UI
+
+These notes apply to builds made from the current source. They were checked by the web test suite, not by eye in a browser on every screen size.
+
+| Symptom | Likely cause |
+|---|---|
+| The trial page shows one highlighted caveat and the rest are far down the page | The page leads with the caveat that most changes how to read the result (a run that stopped at its first failure, then a perturbing trial, then missing or cut-down detail). The others, and the note that the page re-runs nothing, are under **About this page**. Nothing was removed |
+| Thread lanes are different lengths, or a longer lane looks like more time | Each lane is drawn to its own thread's evaluation count and says so underneath ("0 to N evaluations"). Lanes are not aligned in time and no order across threads is recorded |
+| Only one of stdout and stderr is visible in Output | Output shows one stream at a time. Use the stdout and stderr tabs. Find marks matching lines in every stream and counts them for the one you are looking at; **Only matching lines** hides the rest. Line numbers count from the first line shown, not from the start of the program's output |
+| A timeslice field shows text instead of numbers | The scheduler summary is shown as fields only when it is in the expected shape. Otherwise the page shows the text as the worker reported it |
+| The failure page has no **Open trial** link, or the trial page has no **Shortest failing steps for this run** link | The link appears only when the run has a stored failing trial, or a bundle failure, to go to. A simulation target has no trials. If the lookup fails, the link is left out and the page is otherwise unchanged |
+| **Copy link** or **Copy summary** says it could not copy | The browser refused clipboard access (some require https or a click on the page first). Copy the address from the address bar instead |
+| What is in **Copy summary** | The seed or failure, run and trial numbers, how many properties failed, the first failing property id (escaped and cut short), and the link. It never includes the program's output, failure messages, steps, witness values or the bundle |
+
 ## Still stuck
 
 Read [[Limits-and-Honesty]] and [[Concepts-and-Vocabulary]], and check [[Installation]] for the prerequisites. The repository's own [docs](https://github.com/spiculedata/hairspring/tree/main/docs) are the authority for anything this page paraphrases.

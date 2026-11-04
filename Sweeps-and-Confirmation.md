@@ -196,9 +196,12 @@ result after the sweep's report. It does not run a control or a strict verify: u
 
 - It needs `--sweep` and `--format text`.
 - The exit status stays the sweep's (1 when a property failed). The findings are in the printed text.
+- A `sim` target in the sweep is swept as usual, then skipped with the note `--confirm: skipped, a sim target cannot be
+  confirmed`. The later targets still run. If confirming a `process` target's failures fails (its bundle is missing,
+  say), the error is printed, the later targets still run, and the command exits 2 once they have.
 - Ctrl-C works as it does for `hairspring confirm`: the checks that finished are stored, the rest are recorded as
-  skipped, and the command exits 130. The sweep had already finished and stands as stored.
-- Like `hairspring confirm`, it cannot confirm a failure from a `sim` target.
+  skipped, and the command exits 130. The sweep had already finished and stands as stored. The targets after the
+  interrupted one are not run, and the command says so.
 - It is a command-line option only. A sweep started on a server still needs `hairspring confirm <run-id>`.
 
 Not run here: against real Hermit, which needs Linux x86-64. The behaviour is from the project's tests, which use a
@@ -212,7 +215,7 @@ Stated in the repository's own documents:
   which a property failed for the first time, so each can be put through `hairspring confirm <run-id>`, which confirms
   every failure of the run. A property whose first failing seed comes after the sixteenth row has no row, and the run
   can open no claim. A failure that names no property (a non-zero exit, or a `HAIRSPRING_VIOLATION:` line) only has the
-  row of the lowest failing seed. A sweep does not run the confirmation pipeline by itself: each row carries only the sweep's own rerun note, and `hairspring confirm <run-id>` does the full confirmation of every row. To have the command line do that as the sweep ends, add `--confirm` (see below).
+  row of the lowest failing seed. A sweep does not run the confirmation pipeline by itself: each row carries only the sweep's own rerun note, and `hairspring confirm <run-id>` does the full confirmation of every row. To have the command line do that as the sweep ends, add `--confirm` (see above).
 - **Simulation targets cannot be confirmed.** The simulation backend answers "`confirm` is not supported by the sim
   backend", so a failing seed from a `sim` sweep can be read and replayed but not confirmed.
 - **A passing sweep's step count is the worker's own figure.** The server does not work it out. It is used only to

@@ -60,7 +60,7 @@ hits: <k>/<n> rated trials (<interval>), ...
 - With zero hits, the report gives a single number instead: the **exact one-sided 95% upper bound**. "0 of 1,000" does
   not mean "never"; it means the rate is probably below that bound. From 30 rated trials it adds the "rule of three"
   (about 3/N) as a note.
-- Upper bounds are rounded up, lower bounds down, and anything below 0.01% is written `<0.01%`.
+- Upper bounds are rounded up, lower bounds down, and anything below 0.01% is written `<0.01%`. The web explorer follows the same rule as the report.
 
 **What was left out.** Timeouts (`inconclusive`), trials with unusable output (`unusable`) and trials that failed in the
 host (`infra`) are listed on a `not rated trials:` line. They are never in the denominator and never counted as passes.

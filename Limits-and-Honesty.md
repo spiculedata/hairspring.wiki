@@ -130,7 +130,8 @@ and states that "nothing here says they are harmless, rare in general or unrelat
   where the install path, the class path and the working directory are part of what the program reads. Replay now says when
   either differs from the recording, and a miss then exits 3 (inconclusive); it cannot show the old value, only that it
   differs. A bundle recorded before these hashes existed says they were not recorded. Replay from the same absolute paths as
-  the recording.
+  the recording. A hash is not a disguise: someone holding a bundle can hash guessed paths, such as `/home/<name>/project`,
+  and compare, so a user name in a directory name can still be found. Check before sharing a bundle.
 - **Java is supported only on its own configuration:** `skid_margin = 35` (the other languages: 25), interpreter-only JVM
   flags (`-Xint -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -XX:-UsePerfData -Xshare:auto`), a reduced fixture (50 iterations
   per worker instead of 1,000), and slow trials (about 210 s as run (up to three at once; about 105 s alone)). It was not tested elsewhere.

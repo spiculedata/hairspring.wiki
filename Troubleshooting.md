@@ -168,7 +168,7 @@ We did not test what remains after Ctrl-C or a kill. It is plausible that a dire
 | `A compatible .NET SDK was not found` when you build the .NET SDK or its fixture in a clone, or the .NET conformance tests are skipped | The clone's `global.json` asks for .NET SDK 10.0.100 or later in 10.0. Install a 10.0 SDK of that version or newer (a 9.x or 11.x SDK does not satisfy it). Only the Linux build record needs exactly 10.0.402 |
 | A property is missing from the report | In Python, Java and .NET a site that never runs is invisible, not unmet; declare it up front ([[Guest-SDKs-by-Language]]) |
 | Evaluations from a child process are missing in Python | `fork`ed children's evaluations are silently lost; use `spawn` |
-| `hairspring: incomplete catalog: <n> evaluation(s) ran at call sites that are missing from the catalog section` on stderr (**source**) | The C SDK saw call sites outside its catalogue section, typically C++ templates under g++. Use clang for C++, or keep call sites in ordinary functions |
+| `hairspring: incomplete catalog: <n> evaluation(s) ran at call sites that are missing from the catalog section` on stderr (**source**) | The C SDK saw call sites outside its catalogue section. With g++ on x86-64 and aarch64 Linux this no longer happens for C++ templates once the SDK includes the inline-assembly change; on other targets or older SDK copies, use clang for C++, or keep call sites in ordinary functions |
 
 ## The web UI's colour theme
 

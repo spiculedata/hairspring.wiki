@@ -60,7 +60,7 @@ The id and message must be string literals; ids are 1 to 128 bytes of `[A-Za-z0-
 
 **Status:** Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere. The matrix notes: passed separately with clang++ and with g++.
 
-**Install.** C++ uses the C SDK; the macros work from C++ (`-std=gnu++11` or later).
+**Install.** C++ uses the C SDK; the macros work from C++ (`-std=gnu++11` or later). With g++ on x86-64 and aarch64 Linux the call sites are written with inline assembly, so an id, message or file name containing `%`, `{`, `}`, `|`, a double quote or a backslash is a compile error there; clang accepts all but the quote and backslash. Call sites inside templates are supported with both compilers. Tested with g++ 13.3 and clang++ 18 only; not run here under Hermit.
 
 ```bash
 make -C sdks/c lib CC=clang

@@ -1,6 +1,6 @@
 # Glossary
 
-Short definitions. [[Concepts-and-Vocabulary]] has longer explanations with examples.
+Short definitions. [[Concepts-and-Vocabulary]] has longer explanations with examples. The web UI has a Glossary page too (`/glossary`), with the same words in shorter form.
 
 | Term | Meaning |
 |---|---|
@@ -46,4 +46,5 @@ Short definitions. [[Concepts-and-Vocabulary]] has longer explanations with exam
 | **Unusable** | A trial whose reported events were lost, cut or contradictory. Never a pass. |
 | **Verdict** | How a trial ended: `pass`, `violation`, `inconclusive`, `unusable` or `infra`. |
 | **Virtual time** | The clock a program sees under Hermit, controlled by Hermit rather than the real clock. |
+| **Witness** | Up to four integers the program recorded with an evaluation of a property, kept from the first true and the first false evaluation. See [[Guest-SDKs-by-Language]]. |
 | **Wilson interval** | The 95% interval Hairspring reports around a rate with at least one hit. |

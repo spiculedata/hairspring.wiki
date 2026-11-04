@@ -176,6 +176,15 @@ We did not test what remains after Ctrl-C or a kill. It is plausible that a dire
 | The theme is not the one you chose on another browser or machine | The choice is saved per browser and is not shared |
 | The Colour theme switch is missing or the navigation looks old | The binary may carry an older UI build. A release binary includes the UI built with it; a source build includes it only if you ran `make ui` first |
 
+## The coverage chart on a run page
+
+| Symptom | Likely cause |
+|---|---|
+| The coverage section says "Downsampled" | The series had more than 2,000 points, or the server had already thinned a very long one. The chart keeps the first and last point and spaces the rest evenly; the table lists the points drawn |
+| The coverage section says no trial has been judged yet | The run has no judged trial so far. A run that is still going is refreshed every few seconds |
+| The coverage section says it could not load coverage | The page says why. A run that is going tries again by itself; for a finished run, reload the page |
+| A line is flat for a long stretch | Nothing new was seen in that stretch of trials. That is not a claim that nothing is left to find |
+
 ## Still stuck
 
 Read [[Limits-and-Honesty]] and [[Concepts-and-Vocabulary]], and check [[Installation]] for the prerequisites. The repository's own [docs](https://github.com/spiculedata/hairspring/tree/main/docs) are the authority for anything this page paraphrases.

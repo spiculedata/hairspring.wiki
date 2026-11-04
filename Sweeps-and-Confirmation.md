@@ -66,10 +66,6 @@ hits: <k>/<n> rated trials (<interval>), ...
 host (`infra`) are listed on a `not rated trials:` line. They are never in the denominator and never counted as passes.
 A **sensitivity** line then shows what the rate would be if every unrated trial had been a hit, with its own interval,
 so you can see how far the left-out trials could move the figure.
-If some of the timed-out trials showed a failure before they timed out, the line says how many (for example
-`8 inconclusive (2 showed a failure, not counted as findings)`). Those failures are never hits. A run stored by an older
-version has no such count and shows nothing there, and its timed-out trials may sit in the denominator, so read its rate
-with that in mind.
 
 **Notes.** If a sweep did not simply run its budget, it says so:
 

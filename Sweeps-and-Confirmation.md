@@ -66,6 +66,12 @@ hits: <k>/<n> rated trials (<interval>), ...
 host (`infra`) are listed on a `not rated trials:` line. They are never in the denominator and never counted as passes.
 A **sensitivity** line then shows what the rate would be if every unrated trial had been a hit, with its own interval,
 so you can see how far the left-out trials could move the figure.
+If some of the timed-out trials showed a failure before they timed out, the line says how many, for example
+`8 inconclusive (2 showed a failure, not counted as findings)`. Those failures are never hits. The number is a lower
+bound: it counts only timed-out trials whose events were read and whose failure is recorded against a property's final
+kind, so a missing or small number does not show that the other trials failed nothing. A sweep that stopped short of its
+budget prints the counts only, and a run stored without a property summary (including runs from before the count
+existed) says nothing about it.
 
 **Notes.** If a sweep did not simply run its budget, it says so:
 

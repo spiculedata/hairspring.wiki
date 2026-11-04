@@ -187,6 +187,27 @@ and the page says plainly that the other hits "are counted and listed, and were 
 - **SQLite** allows one writer at a time. A write waits up to 5 seconds for another process to finish; if the file is
   still locked it fails with `storage error: database is locked` and should be retried.
 
+## Confirming as the sweep ends
+
+```
+hairspring test <target> --sweep --trials 1000 --confirm
+```
+
+After each target's sweep, `--confirm` runs the confirmation pipeline on every failure row the sweep stored, with the
+defaults of `hairspring confirm` (three same-seed reruns and a replay of the bundle), stores the checks, and prints each
+result after the sweep's report. It does not run a control or a strict verify: use `hairspring confirm <run-id>` with
+`--control` or `--strict-verify` for those.
+
+- It needs `--sweep` and `--format text`.
+- The exit status stays the sweep's (1 when a property failed). The findings are in the printed text.
+- Ctrl-C works as it does for `hairspring confirm`: the checks that finished are stored, the rest are recorded as
+  skipped, and the command exits 130. The sweep had already finished and stands as stored.
+- Like `hairspring confirm`, it cannot confirm a failure from a `sim` target.
+- It is a command-line option only. A sweep started on a server still needs `hairspring confirm <run-id>`.
+
+Not run here: against real Hermit, which needs Linux x86-64. The behaviour is from the project's tests, which use a
+fake Hermit script, and from `hairspring test --help`.
+
 ## Honest limits
 
 Stated in the repository's own documents:
@@ -195,7 +216,7 @@ Stated in the repository's own documents:
   which a property failed for the first time, so each can be put through `hairspring confirm <run-id>`, which confirms
   every failure of the run. A property whose first failing seed comes after the sixteenth row has no row, and the run
   can open no claim. A failure that names no property (a non-zero exit, or a `HAIRSPRING_VIOLATION:` line) only has the
-  row of the lowest failing seed. A sweep does not run the confirmation pipeline by itself: each row carries only the sweep's own rerun note, and `hairspring confirm <run-id>` does the full confirmation of every row.
+  row of the lowest failing seed. A sweep does not run the confirmation pipeline by itself: each row carries only the sweep's own rerun note, and `hairspring confirm <run-id>` does the full confirmation of every row. To have the command line do that as the sweep ends, add `--confirm` (see below).
 - **Simulation targets cannot be confirmed.** The simulation backend answers "`confirm` is not supported by the sim
   backend", so a failing seed from a `sim` sweep can be read and replayed but not confirmed.
 - **A passing sweep's step count is the worker's own figure.** The server does not work it out. It is used only to
@@ -203,7 +224,8 @@ Stated in the repository's own documents:
   steps it did not spend can make a short sweep look as if it reached the limit. For a failed sweep the figure is
   ignored and only the server's clock counts.
 - **Confirmations run where the engine is**: the CLI's own process or the server's embedded engine. A remote worker does
-  not run confirmations yet.
+  not run confirmations yet. `hairspring test --sweep --confirm` is a command-line option only: the server does not
+  schedule confirmations for finished sweep runs.
 - **Trust.** Figures from workers an administrator has not marked as trusted are shown labelled "unverified worker
   data", and a stored check from an untrusted runner never opens a claim.
 - **A confirmation is about one machine.** It shows that the failure is repeatable under the recorded environment. It

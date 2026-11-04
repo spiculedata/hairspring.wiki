@@ -184,6 +184,8 @@ The web UI opens on an Overview page. It lists failed or errored runs among the 
 
 A run's page has a panel that says what the run shows and what it does not show. It states only what the server reports for that run: how many trials ran, any failure and its seed, and, for a sweep that finished, the counts and the rate the server gives for the trials that ran. A run that found nothing says only that those trials did not fail. A failure's page has a Confirmation section that shows where the failure stands on the ladder from candidate to verified, and a table of the checks recorded for it. It cannot start a confirmation (use `hairspring confirm`), and no state on it means the failure is fixed. In the checks table, "Pass" for a rerun, a replay or a strict verify means the failure was seen again as recorded. We checked the Overview page, the run panel and the Confirmation section in the web tests, not against a live run here.
 
+The page has a side navigation column (Overview, Runs, Failures, Targets, Workers), which becomes a row of links under the top bar on a narrow window. The top bar has a Colour theme switch: System (follow your browser or operating system, the default), Light or Dark. The choice is saved in your browser, per browser. If the browser blocks storage, the choice lasts only for that page. We checked the navigation and the switch in the web tests, not on a live run here.
+
 ## 10. Clean up
 
 ```bash

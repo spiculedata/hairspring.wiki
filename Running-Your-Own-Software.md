@@ -52,7 +52,7 @@ There are three kinds:
 | `wasm` | a WebAssembly module that uses the `hairspring.choose`, `rand` and `fail` imports; the config key is `module` | macOS and Linux |
 | `process` | an existing Linux program and the command that starts it | Linux x86-64 with Hermit |
 
-The rest of this page is about `process`, because that is the one that tests software you already have. For `sim`, the Rust example in the project README and the worked example in `crates/hairspring-pubsub` are the place to start. This guide did not exercise `wasm` targets.
+The rest of this page is about `process`, because that is the one that tests software you already have. For `sim`, the Rust example in the project README and the worked example in `crates/hairspring-pubsub` are the place to start. For wasm targets, see [[Test-Logic-with-Wasm]].
 
 Unknown keys are rejected, so a typo is an error, not a silent no-op: ``unknown field `events_file`, expected one of `kind`, `description`, `sim`, `command`, `env`, `cwd`, `hermit_args`, `trial_timeout_secs`, `heuristic`, `sticky_permille`, `chaos`, `max_timeslice_ns`, `skid_margin`, `hang_is_violation`, `parallelism`, `module`, `budget` ``. That is the complete list of keys. There is **no `events_file` key** in this release; the backend has an optional events-file transport internally, but it is not switchable from the config.
 
@@ -478,3 +478,4 @@ Treat a clean result as a bound on the rate, not a proof ([[Limits-and-Honesty]]
 3. `hairspring targets` lists it and `hairspring doctor <target>` says deterministic.
 4. A short `hairspring test` runs; raise `wall_secs` and `trial_timeout_secs` if it ends early.
 5. Add SDK properties if you want counts and witnesses; run a sweep for a rate; confirm any failure; keep the bundle and seeds; sweep the fixed build.
+6. Machine, build and service questions: [[Is-My-Machine-Suitable]], [[Build-a-Linux-Executable]], [[Testing-a-Service]]; to test your own logic on a Mac without Hermit, [[Test-Logic-with-Wasm]].

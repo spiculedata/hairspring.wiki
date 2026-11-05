@@ -47,6 +47,10 @@ Keep [[Glossary]] open in another tab if a word is unfamiliar.
 - [[Installation]]: building the CLI, and installing Hermit for the Linux process backend.
 - [[Your-First-Run]]: running a built-in demo, reading the output and a guided tour of the web UI, with screenshots.
 - [[Running-Your-Own-Software]]: configuring a target for your own program.
+- [[Is-My-Machine-Suitable]]: checking a machine for the Linux process backend.
+- [[Build-a-Linux-Executable]]: building what a process target runs, per language.
+- [[Testing-a-Service]]: the driver-command pattern for servers.
+- [[Test-Logic-with-Wasm]]: testing your own logic on a Mac, without Hermit.
 - [[Guest-SDKs-by-Language]]: the SDKs that let a program report named properties.
 - [[Examples-Overview]]: the examples in the repository, with links to a page for each.
 - [[Hairspring-in-CI]]: running Hairspring in continuous integration, with the GitHub Action and without it.

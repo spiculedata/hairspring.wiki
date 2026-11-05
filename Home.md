@@ -13,6 +13,10 @@ called a **seed**, so that a failing run can be named, kept and replayed.
 It runs on your laptop or your own servers. It is experimental: the README says so, and APIs and the bundle format will
 change.
 
+![The web UI's Overview page, which `hairspring serve` provides: failed runs and the newest failures under "Needs attention", recent runs with status badges, and a count of workers, beside a side navigation.](images/overview-light.png)
+
+*The web UI that `hairspring serve` provides, here showing runs of the built-in simulation targets. [[Your-First-Run]] walks through it page by page.*
+
 ## If you are new, read in this order
 
 1. [[What-is-Hairspring]]: the problem, the idea, and the three ways Hairspring can run your code.
@@ -20,7 +24,7 @@ change.
    with a concrete example.
 3. [[How-Deterministic-Simulation-Works]]: the theory, from "why are concurrency bugs hard to reproduce?" to how the
    Linux backend uses Hermit to control thread scheduling.
-4. [[Installation]] and [[Your-First-Run]]: get it built and run a built-in demo.
+4. [[Installation]] and [[Your-First-Run]]: get it built, run a built-in demo and take a tour of the web UI.
 5. [[Running-Your-Own-Software]]: point Hairspring at your own program.
 6. [[Sweeps-and-Confirmation]]: measure how often a failure happens, and check a failure properly before you trust it.
 7. [[Limits-and-Honesty]]: what is and is not claimed, and the one configuration the language results were measured on.
@@ -41,7 +45,7 @@ Keep [[Glossary]] open in another tab if a word is unfamiliar.
 **Using Hairspring**
 
 - [[Installation]]: building the CLI, and installing Hermit for the Linux process backend.
-- [[Your-First-Run]]: running a built-in demo and reading the output.
+- [[Your-First-Run]]: running a built-in demo, reading the output and a guided tour of the web UI, with screenshots.
 - [[Running-Your-Own-Software]]: configuring a target for your own program.
 - [[Guest-SDKs-by-Language]]: the SDKs that let a program report named properties.
 - [[Examples-Overview]]: the examples in the repository, with links to a page for each.

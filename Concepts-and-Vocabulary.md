@@ -224,3 +224,15 @@ confirmation checks, never stored by hand, so it cannot drift from them.
 **Example.** A failure whose confirmation reruns all repeated it, but whose bundle replay has not (yet) repeated it, is
 `rerun_repeated`. Hairspring's own wording is careful: that state "is not 'reproduced'", and only `confirmed` and
 `verified` reach the generated claim text.
+
+**In the web UI.** A failure's page shows its state as a ladder: **Candidate** (no check has repeated the failure), **Rerun repeated**, **Confirmed** and **Verified**, with two ends that are not rungs, **Not reproducible** and **Control failed**. A failure found on a simulation target has no checks, so it stays a candidate.
+
+![The Confirmation section of a failure page: Candidate is the current step; Rerun repeated, Confirmed and Verified are marked Not reached; the page says no checks are recorded.](images/failure-confirmation-light.png)
+
+*The ladder for a simulation failure. None of the states says the failure is fixed.*
+
+## Worker
+
+**What it is.** A process that takes queued jobs and runs them. `hairspring serve` runs one inside the server unless you give it `--workers 0`, and `hairspring worker` registers a remote one. The Workers page lists each worker's **state** (Busy, Idle or Not seen recently), whether it is **Trusted** or **Untrusted** (an administrator sets this), and what it said about itself when it registered.
+
+**Example.** The Workers page of a fresh `hairspring serve` lists one worker, `embedded-0`, Idle and Trusted. Data from an untrusted worker is shown, labelled as unverified, and claims need trusted workers.

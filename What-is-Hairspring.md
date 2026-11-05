@@ -124,6 +124,14 @@ From the README:
 - **Dapr services**: a simulated Dapr sidecar (`hairspring-dapr`) with seeded duplicates, reordering, drops, crashes and
   conflicts, for an implemented subset of Dapr only.
 
+### The web UI
+
+`hairspring serve` also serves a web UI, which is the easiest way to look at runs, failures and workers once you have a few. It lists runs and failures with filters, shows each run's trials and seeds, lets someone with a `run` token start a search or a sweep, and shows how far each failure has been checked (its **confirmation**). It has a Light, Dark and System colour theme and works on a phone-width window.
+
+![A failure page: the shortest failing steps for pubsub-buggy, with Replay and Download bundle buttons and a Confirmation section that reads Candidate, with no checks recorded.](images/failure-confirmation-light.png)
+
+*A failure page for a built-in simulation target. "Candidate" means no check has repeated the failure yet; confirming one needs the `process` backend with Hermit on Linux. [[Your-First-Run]] has the full tour.*
+
 ## What Hairspring is not
 
 The README is direct about this. Hairspring does not claim:

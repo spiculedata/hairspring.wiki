@@ -413,9 +413,28 @@ Options: `--older-than` is required (a whole number and `h`, `d` or `w`, measure
 
 What it does not do: the database file does not shrink (SQLite reuses the space; run `VACUUM` to give it back), files outside the bundle directory are never touched, and a symbolic link is never followed. Run `--apply` when no worker is running jobs, because a failure found while it runs, whose bundle text is identical to one being removed, can be left without its stored bundle. The report takes no lock that a server or worker waits for, and its counts are an estimate as of the moment it read them; `--apply` checks everything again, in short batches, and each batch reads the whole trials table, so on a large store run it off-peak. Only one `gc` runs against a database at a time. Removal is permanent, and nothing records that a run existed. We ran the report and the pinned apply against scratch stores on SQLite and PostgreSQL, not against a long-lived store.
 
+## The web UI, tokens and roles
+
+`hairspring serve` serves the web UI at `/` on the same address as the API (`http://127.0.0.1:7878` by default). With no tokens configured the server accepts only loopback connections and the UI opens at once; it treats every caller as an administrator, so keep it on your own machine. To let other machines in you must configure tokens: the server refuses a non-loopback address without them.
+
+- **Making tokens.** `hairspring token --role read|run|admin` creates one and prints it once. Or give the server a file with `--tokens-file` (one `token:role` per line; the `HAIRSPRING_TOKENS` environment variable is the alternative). Tokens must be at least 16 characters. Never put a token on a command line you share, and keep the file readable only by you.
+- **Roles.** `read` can look at runs, failures, trials, targets and workers. `run` can also start and cancel runs and sweeps, replay bundles and act as a worker, and sees worker ids. `admin` can also change worker trust. Each role includes the ones before it.
+- **Signing in.** With tokens configured, the UI shows a "Sign in" page and asks for an API token. It keeps the token for that browser tab only, so a new tab asks again. The top bar then shows your organisation's name if the server was started with `--organisation`.
+- **What a `read` token sees.** Everything except worker ids; the Start run and Start sweep buttons are disabled, with a line saying your role cannot start runs. Ask whoever runs the server for a `run` token.
+
+![The Runs page with a read token: the Start run button is greyed out and a line beside it says the read role cannot start runs or sweeps.](images/runs-read-only-light.png)
+
+*The Runs page with a `read` token, seen on a live server with simulation targets.*
+
+The pages are described, with pictures, in [[Your-First-Run]] (section 9). Against a simulation target the property table is empty and a failure stays a candidate: property tables and the coverage charts are filled by `process` targets that use a guest SDK, and checks are recorded by `hairspring confirm`, which needs Hermit on Linux x86-64. We have not captured those pages on a Mac.
+
 ## Seeing your workers
 
 Open the Workers page (`/workers`). Above the table it says how many jobs are waiting and how many are held by workers. Each row shows the worker's state, trust, capabilities, the runs it holds (as links) and when it was last seen. The state is Busy (it holds a job lease that has not ended), Idle (it holds none and the server heard from it within one lease length, two minutes by default) or Not seen recently. A `run` token or above also sees the worker's id; a `read` token does not, because the id is a credential for the worker endpoints, and the page says so. The page only reads. To change trust, an administrator calls `POST /api/workers/{id}/trust` with `{"trusted": true}`. The same data is available from `GET /api/workers`, which needs only the `read` role. A worker's capabilities are what it said about itself when it registered; the server does not check them, and the page shows them as text. Against a server older than this page, state and holding say "Not reported by this server", while trust and capabilities still show from what that server sends. We checked the page against a live server on a Mac with the server's own worker (Idle, Trusted) and a worker started by `hairspring worker` (Idle, Untrusted), and the API with a `read`, a `run` and an admin token. We did not see a Busy worker or a Not seen recently one on a live server, and we did not check the page at phone width with a read token on a live server.
+
+![The Workers page with a read token: a queue line, then embedded-0 (Idle, Trusted) and remote-1 (Idle, Untrusted) with their capabilities and last-seen times.](images/workers-light.png)
+
+*The Workers page with a `read` token (no Id column), with one worker inside the server and one started with `hairspring worker`.*
 
 ## Reading a confirmation
 

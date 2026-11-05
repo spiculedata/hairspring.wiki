@@ -172,6 +172,22 @@ We did not test what remains after Ctrl-C or a kill. It is plausible that a dire
 | Evaluations from a child process are missing in Python | `fork`ed children's evaluations are silently lost; use `spawn` |
 | `hairspring: incomplete catalog: <n> evaluation(s) ran at call sites that are missing from the catalog section` on stderr (**source**) | The C SDK saw call sites outside its catalogue section. With g++ on x86-64 and aarch64 Linux this no longer happens for C++ templates once the SDK includes the inline-assembly change; on other targets or older SDK copies, use clang for C++, or keep call sites in ordinary functions |
 
+## The web UI: signing in, empty tables and missing pages
+
+| Symptom | Likely cause |
+|---|---|
+| The page shows "Sign in" and asks for an API token | The server has tokens configured. Enter a token (the `read` role can look, the `run` role can also start runs). The browser keeps it for that tab only, so a new tab asks again |
+| Sign-in keeps coming back | The token is wrong or has been removed, or the server was restarted with a different token list. Ask whoever runs the server for a token |
+| A failure page says "Candidate" and "No checks recorded" | No `hairspring confirm` has run for it. A failure found on a simulation target cannot be confirmed, and confirming needs the `process` backend with Hermit on Linux x86-64. The page shows the command it would need |
+| A run page's property table is empty and the coverage section says every count stayed at zero | The target declared no named properties. This is normal for a simulation target. A `process` target that uses a guest SDK fills both |
+| A run page of a search on a simulation target has no trials, or the failure page has no Open trial link | A search on a simulation target stores no trials; a sweep stores one per trial, and its failures link to a trial |
+| The Workers page has no Id column | Worker ids are shown from the `run` role up, because an id is a credential for the worker endpoints. A `read` token does not see them, and the page says so |
+| The search box is missing from the top bar | The server is older than the release that added `GET /api/search`; an older server hides the box |
+| "This run does not exist here. It may have been removed." | The address names a run the server does not hold, or `hairspring gc` removed it. The page does not say which |
+| `hairspring serve` shows a placeholder page, not the UI | The binary was built without the UI. Run `make ui`, then rebuild; a release binary includes it |
+
+We saw the open loopback case (no tokens), the disabled Start run button for a `read` token, the Candidate state, the empty property table and the Workers page without an Id column on a live server on a Mac, with simulation targets. The Sign in page itself and the other rows come from the source and the web tests.
+
 ## The web UI's colour theme
 
 | Symptom | Likely cause |
@@ -191,7 +207,7 @@ We did not test what remains after Ctrl-C or a kill. It is plausible that a dire
 
 ## The trial page and the failure page in the web UI
 
-These notes apply to builds made from the current source. They were checked by the web test suite, not by eye in a browser on every screen size.
+These notes apply to builds made from the current source. They were checked by the web test suite, not by eye in a browser on every screen size. We also opened the failure page and a trial page on a live server on a Mac, with simulation data.
 
 | Symptom | Likely cause |
 |---|---|
@@ -200,7 +216,7 @@ These notes apply to builds made from the current source. They were checked by t
 | Thread lanes are different lengths, or a longer lane looks like more time | Each lane is drawn to its own thread's evaluation count and says so underneath ("0 to N evaluations"). Lanes are not aligned in time and no order across threads is recorded |
 | Only one of stdout and stderr is visible in Output | Output shows one stream at a time. Use the stdout and stderr tabs (with the keyboard, the arrow keys, Home and End move between them). Find marks matching lines in every stream and counts them for the one you are looking at; **Only matching lines** hides the rest. Line numbers count from the first line shown, not from the start of the program's output |
 | A timeslice field shows text instead of numbers | The scheduler summary is shown as fields only when it is in the expected shape. Otherwise the page shows the text as the worker reported it |
-| The failure page has no **Open trial** link, or the trial page has no **Shortest failing steps for this run** link | The link appears only when the run has a stored failing trial, or a bundle failure, to go to. A simulation target has no trials. If the lookup fails, the link is left out and the page is otherwise unchanged |
+| The failure page has no **Open trial** link, or the trial page has no **Shortest failing steps for this run** link | The link appears only when the run has a stored failing trial, or a bundle failure, to go to. A search on a simulation target stores no trials. If the lookup fails, the link is left out and the page is otherwise unchanged |
 | **Copy link** or **Copy summary** says it could not copy | The browser refused clipboard access (some require https or a click on the page first). Copy the address from the address bar instead |
 | What is in **Copy summary** | The seed or failure, run and trial numbers, how many properties failed, the first failing property id (escaped and cut short), and the link. It never includes the program's output, failure messages, steps, witness values or the bundle |
 

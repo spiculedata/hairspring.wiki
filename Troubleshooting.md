@@ -238,6 +238,8 @@ These notes were checked by the test suites, not on a live run.
 | The search box says "Too many searches just now" or "Try again in N seconds" | The server's rate limit applies to search like any other request. Wait for the time shown; the box stops searching until then |
 | The search box is missing | The server is older than the release that added `GET /api/search`; the box hides itself when the server answers 404 |
 | The search box says "Some results could not be shown" | The server returned ids the page cannot link to; open them from the lists or search the whole id |
+| An error message ends in "..." | Error text that came from the request, the program under test or a worker is cleaned (control and invisible formatting characters become spaces) and cut to 500 characters, ending in "..." when it was cut. The full text is not kept. For a bundle or request that is too long to read this way, check the file itself |
+| Registering a worker fails with "worker name must not contain control or invisible formatting characters" | Worker names are plain text of at most 64 bytes with no line breaks, other control characters or invisible formatting characters. Pick a plain name |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.

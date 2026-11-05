@@ -387,6 +387,10 @@ Here is a real sweep summary, from a built-in simulation target:
 
 More in [[Sweeps-and-Confirmation]].
 
+## Seeing your workers
+
+Open the Workers page (`/workers`). Above the table it says how many jobs are waiting and how many are held by workers. Each row shows the worker's state, trust, capabilities, the runs it holds (as links) and when it was last seen. The state is Busy (it holds a job lease that has not ended), Idle (it holds none and the server heard from it within one lease length, two minutes by default) or Not seen recently. A `run` token or above also sees the worker's id; a `read` token does not, because the id is a credential for the worker endpoints, and the page says so. The page only reads. To change trust, an administrator calls `POST /api/workers/{id}/trust` with `{"trusted": true}`. The same data is available from `GET /api/workers`, which needs only the `read` role. A worker's capabilities are what it said about itself when it registered; the server does not check them, and the page shows them as text. Against a server older than this page, state and holding say "Not reported by this server", while trust and capabilities still show from what that server sends. We checked the page at phone width with a read token and the API in the server tests, not with a worker started by `hairspring worker`.
+
 ## Reading a confirmation
 
 The search re-runs a failing seed three times. That is weaker than what it takes to trust a finding, so `hairspring confirm` runs explicit, recorded checks:

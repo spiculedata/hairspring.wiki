@@ -229,6 +229,11 @@ These notes were checked by the test suites, not on a live run.
 | A section says "Could not load ... until the connection returns" | The page cannot reach the server and the banner at the top says so. Sections whose requests got no answer show this short line instead of the browser's own message. The page tries again by itself and the line goes when the connection returns. If a section instead shows a message such as "Could not load workers: HTTP 500", the server did answer with an error; that is not a connection problem, so check the server's own output |
 | A run's coverage section says "Every count stayed at zero over N trials" | Every count in the coverage section (property ids reached, property ids seen true, distinct schedules) stayed at zero across the trials judged, so the page shows one sentence instead of three flat charts. It records that none were counted, not that none exist |
 | A wide table or a long log needs sideways scrolling on a phone | Wide tables, the bundle text and long logs scroll inside their own labelled box, which takes the keyboard focus; the page itself should not move sideways |
+| The Workers page lists no workers | Start the server without `--workers 0` to get one inside the server, or run `hairspring worker` against it. Queued runs do not start until a worker holds them |
+| Jobs are queued but every worker is Idle or Not seen recently | Check that a worker can reach the server and uses a token with the `run` role. A worker that is Not seen recently has not contacted the server within one lease length (two minutes by default) |
+| A worker is Untrusted | Its data is shown labelled as unverified and cannot back a claim. An administrator can mark a worker trusted through the API |
+| No Id column on the Workers page | Your token has the `read` role. Ids are shown from the `run` role |
+| Cells on the Workers page say "Not reported by this server" | The server is older than the page and does not send worker state or held runs. Update the server |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites, not on a live server.

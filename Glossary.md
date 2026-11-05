@@ -6,6 +6,11 @@ Short definitions. [[Concepts-and-Vocabulary]] has longer explanations with exam
 |---|---|
 | **Backend** | The part of Hairspring that runs a trial: `sim`, `wasm` or `process`. |
 | **Bundle** | A small text file that records what is needed to replay one failing trial: seed, build, target, backend, parameters and path. `process` bundles also record the machine's environment. |
+| **Busy** | A worker that holds a job lease that has not ended. |
+| **Idle** | A worker that holds no lease and was heard from within one lease length. |
+| **Lease** | The time a worker may hold a job without contacting the server (two minutes by default). |
+| **Not seen recently** | A worker that holds no lease and was last heard from longer ago than one lease length. |
+| **Trusted / Untrusted** | Whether an administrator has marked a worker's data as able to back a claim. Untrusted data is shown, labelled as unverified. |
 | **Claim** | A sentence Hairspring generates from stored counts and checks, such as one beginning "Reproduced (confirmed): a property failed in seed ...". Only confirmed or verified findings get one. Never written from free text. |
 | **Chaos mode** | A Hermit scheduling mode (`chaos = true`) that ends timeslices at random points and gives threads random priorities. |
 | **Conditional branch** | A CPU instruction that picks one of two paths, as at an `if` or the end of a loop. |

@@ -188,6 +188,10 @@ A run's page also has a Coverage over trials section: three small charts that sh
 
 The page has a side navigation column (Overview, Runs, Failures, Targets, Workers), which becomes a row of links under the top bar on a narrow window. The top bar has a Colour theme switch: System (follow your browser or operating system, the default), Light or Dark. The choice is saved in your browser, per browser. If the browser blocks storage, the choice lasts only for that page. We checked the navigation and the switch in the web tests, not on a live run here.
 
+A run's page has four tabs under the run's facts and the Cancel button: Properties (the property table and the coverage chart), Seeds and trials (a link to the seed explorer), Failures (this run's failures, with a count on the tab) and Activity (the run's events as they arrive). The chosen tab is kept in the address as `?tab=seeds`, `?tab=failures` or `?tab=activity`; the plain run address opens Properties. The selected tab is bold with a thicker underline, and on a phone the row scrolls sideways. Left and Right, Home and End move between tabs. Opening a run page also asks the server for the coverage chart, and the page keeps its event stream open whichever tab is showing. We checked the tabs in the web tests, not against a live run here.
+
+To show your organisation's name in the top bar, start the server with `hairspring serve --organisation "Acme Ltd"` (or set `HAIRSPRING_ORGANISATION`). It is plain text of at most 80 characters, with no logo. The browser reads it from `GET /api/health`, which adds an `organisation` field only for a caller with a valid token (or any caller when the server has no tokens). A health request that carries a token counts against the caller's rate limit, and once that is used up the name is left out while the answer is still 200. We checked this in the server and web tests, not on a live server here.
+
 ## 10. Clean up
 
 ```bash

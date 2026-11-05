@@ -213,6 +213,16 @@ These notes apply to builds made from the current source. They were checked by t
 
 These notes were checked by the test suites, not on a live run.
 
+## The organisation name and the run page tabs
+
+| Symptom | Likely cause |
+|---|---|
+| The server refuses to start and mentions the organisation | The name must be at most 80 characters with no line break, other control character or invisible formatting character (such as a right-to-left override). The message says whether the value came from the flag or `HAIRSPRING_ORGANISATION` but does not print it. Shorten or retype it |
+| The organisation name is missing from the top bar | The name is shown only when the browser has a valid token, and not while its requests are being rate limited. Check the token, or wait a minute |
+| A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
+
+These notes were checked by the test suites, not on a live server.
+
 ## Still stuck
 
 Read [[Limits-and-Honesty]] and [[Concepts-and-Vocabulary]], and check [[Installation]] for the prerequisites. The repository's own [docs](https://github.com/spiculedata/hairspring/tree/main/docs) are the authority for anything this page paraphrases.

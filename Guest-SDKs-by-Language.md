@@ -91,9 +91,14 @@ int main() {
 
 **Install.** A pure Go module with no dependencies outside the standard library; it needs Go 1.24 or newer.
 
+`go get` does not work outside a module (`go: go.mod file not found ... 'go get' is no longer supported outside a module`), so make your project one first:
+
 ```bash
+go mod init example.com/demo
 go get github.com/spiculedata/hairspring/sdks/go@main
 ```
+
+The SDK is not tagged, so this pins a pseudo-version of the `main` branch; `go mod tidy` removes the `// indirect` comment `go get` leaves. Both steps and the program below were run in an empty directory on a Mac.
 
 ```go
 package main
@@ -129,12 +134,19 @@ Declare each site once, before the workload starts, then call `Check` or `Hit`. 
 
 **Status:** Supported: passed our acceptance test on one configuration (Ubuntu 24.04, one Xeon host, pinned Hermit build); not tested elsewhere.
 
-**Install.** The crate is `hairspring-sdk`, has no dependencies, and is not published to a registry. Use a path dependency:
+**Install.** The crate is `hairspring-sdk`, has no dependencies, and is not published to a registry. Use a path dependency. The snippet below needs a package around it, so the complete `Cargo.toml` is:
 
 ```toml
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2021"
+
 [dependencies]
 hairspring-sdk = { path = "../hairspring/sdks/rust" }
 ```
+
+Put the program in `src/main.rs` and run `cargo run`. (Run on a Mac with this `Cargo.toml`. If your directory is inside another Cargo workspace, add an empty `[workspace]` table to keep it standalone.)
 
 ```rust
 use hairspring_sdk::always;
@@ -166,6 +178,8 @@ The SDK works natively and its tests pass; the status is about running Python un
 ```bash
 pip install ./sdks/python          # or: PYTHONPATH=sdks/python/src python3 demo.py
 ```
+
+The `pip install` writes `sdks/python/build/` and `sdks/python/src/hairspring.egg-info/` into the clone. The repository ignores both, and you can delete them afterwards.
 
 ```python
 import threading
@@ -224,15 +238,25 @@ The SDK starts when its class is first used; a program that never touches it rep
 
 The SDK is managed C# for `net10.0`, using only the base class library. The document says plainly that everything in it was checked natively (Linux and macOS, no Hermit).
 
-**Install.** Reference the project from yours, or build the assembly with `make -C sdks/dotnet dll`:
+**Install.** Reference the project from yours, or build the assembly with `make -C sdks/dotnet dll`. The snippet below is a top-level program, so the complete `demo.csproj` is:
 
 ```xml
-<ItemGroup>
-  <ProjectReference Include="../hairspring/sdks/dotnet/src/Hairspring.csproj" />
-</ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../hairspring/sdks/dotnet/src/Hairspring.csproj" />
+  </ItemGroup>
+
+</Project>
 ```
 
-You need a .NET 10 SDK; inside a clone of the repository the root `global.json` accepts 10.0.100 or any later 10.0 SDK, so an SDK such as 10.0.400 works. The Linux build record uses exactly 10.0.402.
+Put the program in `Program.cs` and run `dotnet run` (run on a Mac with SDK 10.0.400). `net10.0` is the SDK's own target framework, so yours must match; `ImplicitUsings` supplies the `using System.Threading;` the snippet relies on. You need a .NET 10 SDK; inside a clone of the repository the root `global.json` accepts 10.0.100 or any later 10.0 SDK, so an SDK such as 10.0.400 works. The Linux build record uses exactly 10.0.402.
 
 ```csharp
 using static Hairspring.Hs;

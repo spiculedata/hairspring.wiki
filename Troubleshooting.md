@@ -209,6 +209,10 @@ These notes apply to builds made from the current source. They were checked by t
 | Symptom | Likely cause |
 |---|---|
 | A rate shows `0/1000` while another count on the page shows `1,000` | Counts inside a rate are printed as plain digits, matching the server and the command line report. Other counts in the explorer, such as trial totals, use thousands separators |
+| A Failures page with a state chosen shows fewer than 50 rows, or none, but Load more is offered | A failure's state is worked out from its stored checks, so the server reads at most 1000 failures per request. If none of those match, the page is short or empty. Press Load more to read further back |
+| A run I was watching under a state filter has gone | When a run stops matching the chosen state it is dropped at the next refresh. Rows added with Load more show their state as it was when they were read; reload the page to refresh them |
+| The target box says the name is not valid | A target name has 1 to 64 bytes and no control characters. A name with characters outside ASCII may be shorter than 64 characters |
+| "That is as far back as this list can be read" | The list has reached position 100000. Add a filter, such as a state or a target, to see older rows |
 | A trial row lists a property as failing but the property table says it was not violated | The **Failed in this trial** column is judged by the kind each trial declared. The property table judges each property by the kind the run saw first, so the two can differ when a property's declared kind changed |
 | The seed list returns a 400 error when filtered by schedule fingerprint | The fingerprint must be 16 to 64 lowercase hexadecimal digits. Anything else is refused instead of returning an empty list |
 

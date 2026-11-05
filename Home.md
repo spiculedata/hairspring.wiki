@@ -54,6 +54,8 @@ Keep [[Glossary]] open in another tab if a word is unfamiliar.
 - [[Guest-SDKs-by-Language]]: the SDKs that let a program report named properties.
 - [[Examples-Overview]]: the examples in the repository, with links to a page for each.
 - [[Hairspring-in-CI]]: running Hairspring in continuous integration, with the GitHub Action and without it.
+- [[Operate-a-Server]]: tokens, remote workers, PostgreSQL, systemd and backups, for whoever runs `hairspring serve` for a team.
+- [[Upgrading-and-Versions]]: which build you have, the schema-version error, upgrading safely, uninstalling.
 - [[Troubleshooting]]: common errors and what they usually mean.
 
 ## Where the source of truth lives

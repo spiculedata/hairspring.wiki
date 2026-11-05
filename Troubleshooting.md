@@ -274,9 +274,19 @@ These notes were checked by the test suites, not on a live run.
 | `doctor` says two runs of a service test differ | The output contains the clock, a pid or an ephemeral port. See [[Testing-a-Service]] |
 | `the worker token file must contain one bare token (the server's tokens file has token:role lines)` | The file given to `hairspring worker --token-file` holds a `token:role` line or several lines, as the server's tokens file does. Put only the token itself in the worker's file |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
+| `storage error: database schema version N is not supported (expected M)` and exit 2 | A newer `hairspring` opened this results database and migrated it; older builds refuse it. Keep using the newer build, or point the older one at a new `--db`. Back up before upgrading: `(umask 077; sqlite3 .hairspring/hairspring.db ".backup 'hairspring-backup.db'")`. See [[Upgrading-and-Versions]] |
 
 These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.
 
 ## Still stuck
 
 Read [[Limits-and-Honesty]] and [[Concepts-and-Vocabulary]], and check [[Installation]] for the prerequisites. The repository's own [docs](https://github.com/spiculedata/hairspring/tree/main/docs) are the authority for anything this page paraphrases.
+
+If that does not answer it, [open an issue](https://github.com/spiculedata/hairspring/issues/new/choose). Please include:
+
+- the output of `hairspring --version` (the whole line; a bare `hairspring 0.1.0` with no commit is the v0.1-RC1 pre-release, see [[Upgrading-and-Versions]]);
+- the output of `uname -a`;
+- the output of `hairspring doctor --process-backend` if you use the `process` backend, and of `hairspring doctor`;
+- what you ran, what you expected and what happened, with the seed if there is one, and the relevant part of `hairspring.toml` with secrets removed.
+
+Pre-release binaries are on the [releases page](https://github.com/spiculedata/hairspring/releases). Do not report a security problem in a public issue: follow [SECURITY.md](https://github.com/spiculedata/hairspring/blob/main/SECURITY.md).

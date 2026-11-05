@@ -25,6 +25,8 @@
   - [[Example-Dapr-orders]]
   - [[Example-Language-fixtures]]
 - [[Hairspring-in-CI]]
+- [[Operate-a-Server]]
+- [[Upgrading-and-Versions]]
 - [[Troubleshooting]]
 
 **Reference**

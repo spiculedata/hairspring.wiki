@@ -49,6 +49,7 @@ Keep [[Glossary]] open in another tab if a word is unfamiliar.
 - [[Running-Your-Own-Software]]: configuring a target for your own program.
 - [[Guest-SDKs-by-Language]]: the SDKs that let a program report named properties.
 - [[Examples-Overview]]: the examples in the repository, with links to a page for each.
+- [[Hairspring-in-CI]]: running Hairspring in continuous integration, with the GitHub Action and without it.
 - [[Troubleshooting]]: common errors and what they usually mean.
 
 ## Where the source of truth lives
@@ -62,7 +63,9 @@ This wiki is a guide. The repository's own documents are the reference, and wher
   passed the acceptance test, and on what.
 - [docs/architecture.md](https://github.com/spiculedata/hairspring/blob/main/docs/architecture.md),
   [docs/guest-protocol.md](https://github.com/spiculedata/hairspring/blob/main/docs/guest-protocol.md),
-  [docs/quickstart.md](https://github.com/spiculedata/hairspring/blob/main/docs/quickstart.md).
+  [docs/quickstart.md](https://github.com/spiculedata/hairspring/blob/main/docs/quickstart.md),
+  [docs/ci.md](https://github.com/spiculedata/hairspring/blob/main/docs/ci.md),
+  [docs/api.md](https://github.com/spiculedata/hairspring/blob/main/docs/api.md) (the HTTP API).
 
 ## Credit
 

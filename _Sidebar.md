@@ -20,9 +20,11 @@
   - [[Example-SQLite-WAL-reset]]
   - [[Example-Dapr-orders]]
   - [[Example-Language-fixtures]]
+- [[Hairspring-in-CI]]
 - [[Troubleshooting]]
 
 **Reference**
 
 - [[Glossary]]
+- [HTTP API reference](https://github.com/spiculedata/hairspring/blob/main/docs/api.md)
 - [Repository docs](https://github.com/spiculedata/hairspring/tree/main/docs)

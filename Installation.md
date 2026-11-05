@@ -157,6 +157,32 @@ pubsub-buggy: deterministic over 8 seeds x 200 steps
 
 Now go to [[Your-First-Run]].
 
+## Upgrading to schema version 7
+
+A release that uses database schema version 7 adds two indexes to the results database and changes nothing else. Opening
+an older database with it upgrades it in place.
+
+1. Back up first, and stop every older server and worker that uses the database. See [[Upgrading-and-Versions]].
+2. On SQLite there is nothing else to do. The upgrade holds the write lock for its duration, so writers wait.
+3. On PostgreSQL, run the first open once as the role that owns the schema's tables (see [[Troubleshooting]] if you see
+   `must be owner of table`). Writes to `failures` and `run_properties` wait while the two indexes build. On one store of
+   300,000 failures on one machine this took under a second; expect longer on bigger stores, and do not rely on that
+   figure.
+4. To avoid the wait on PostgreSQL, build the indexes beforehand, under these names:
+
+   ```sql
+   CREATE INDEX CONCURRENTLY failures_created ON failures(created_at, seq);
+   CREATE INDEX CONCURRENTLY run_properties_violation ON run_properties(run_id, idx) WHERE status = 'violation';
+   ```
+
+   Hairspring then finds them and only sets the version. A failed concurrent build leaves an invalid index: drop it
+   (`DROP INDEX failures_created`) before upgrading.
+
+There is no automatic downgrade. To go back, restore your backup. If you have no backup, stop every server and worker and
+set the stored version back to 6 by hand: `PRAGMA user_version = 6` on SQLite, `UPDATE schema_version SET version = 6` on
+PostgreSQL. Version 7 has the same tables and columns as version 6, and a version 6 release ignores the two indexes. We
+read this in the architecture document and the code; we did not run it here.
+
 ## The `process` backend: Hermit on Linux x86-64
 
 Skip this section until you have a Linux x86-64 machine you can set up. Everything here is copied from the project's scripts and documentation; we could not run it on the Mac used to write this guide. The Mac-side behaviour of the same scripts is shown where we ran it.

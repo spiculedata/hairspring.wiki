@@ -172,6 +172,14 @@ From the README and architecture document:
 - The simulated Dapr sidecar implements a subset only: no bindings, secrets, actors, workflows or gRPC.
 - An older release refuses a database written by a newer schema version. Back up before upgrading, and stop older
   servers and workers first.
+- The property filter on the failures list is bounded. It searches only the newest 1000 runs, or the one run you name
+  with a run id, however old that run is. A failure of an older run is not listed, even if it matches, and the answer says
+  so with `cut_short: true`. The work per request depends on the violations those runs hold, not on how many failures
+  are stored. On one generated store (100000 runs, 300000 failures) on one machine, a prefix that matched nothing took
+  38 to 49 ms on SQLite and 198 to 225 ms on PostgreSQL; your figures will differ. In theory a guest that marks all
+  16384 of its properties violated in every run could push one request to tens of seconds on SQLite or a few minutes on
+  PostgreSQL (extrapolated from those rates, never seen). The window is the newest runs at the time of each request, so
+  while new runs arrive, a client paging through the list can see later pages shift.
 - A sweep stores at most 16 failure rows: one for its lowest failing seed and one for each later seed at which a
   property failed for the first time. A property whose first failing seed comes later has no row to confirm (see
   [[Sweeps-and-Confirmation]]).

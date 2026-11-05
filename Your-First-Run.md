@@ -248,6 +248,8 @@ The Coverage over trials section is three small charts that share one axis, the 
 
 The Failures page lists the newest failures first, with the target, message, run and the step counts (original and shortest). It shows the newest 50 and has a Load more button for older ones. Without a state filter it does not show whether a failure has been confirmed; choose a state to add a State column, or open the failure to see its Confirmation section.
 
+The property id prefix filter looks at the newest 1000 runs only. When older runs are stored, the page says "Results are limited to the newest 1,000 runs; add a run id to search an older run." The API reports the same thing in `scope.cut_short` (true when older runs were left out), with the window size in `scope.recent_runs`. To search an older run, give its run id as well (`run=` in the API). We checked this wording against the web code and the architecture document, not on a live server.
+
 A failure's page shows the shortest failing steps and the bundle text. **Replay** runs the stored steps again on the server; **Copy link**, **Copy summary** and **Copy bundle** copy text (the page says "Copied", or asks you to copy by hand if the browser refuses); **Download bundle** saves the file for `hairspring replay`.
 
 ![The failure page after pressing Replay: a badge reads "Failed again on replay" with a line saying one replay is not a confirmation.](images/failure-replay-light.png)

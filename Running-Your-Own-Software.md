@@ -276,7 +276,7 @@ A mistake in the file gives a plain message instead, for example ``error: invali
 hairspring doctor seats
 ```
 
-For a `process` target this runs each of seeds 1 to 8 (change it with `--seeds`) twice and compares the program's exit status and output. It reports `seats: deterministic over 8 seeds x 0 steps` or the first seed where two runs differed, and says if a trial timed out (`a doctor trial timed out after 120s; raise trial_timeout_secs so both runs can finish`). On a Mac, where there is no Hermit, the command exits 2 with `error: backend error: hermit executable not found at `hermit`. Hermit runs only on x86-64 Linux: install it there, or set HAIRSPRING_HERMIT to its path` (we ran this). The rest of this paragraph comes from the source, not from a run here. A program that prints its own timestamps or pids will differ between runs for reasons unrelated to scheduling, so fix that first.
+For a `process` target this runs each of seeds 1 to 8 (change it with `--seeds`) twice and compares the program's exit status and output. It reports `seats: deterministic over 8 seeds` or the first seed where two runs differed, and says if a trial timed out (`a doctor trial timed out after 120s; raise trial_timeout_secs so both runs can finish`). On a Mac, where there is no Hermit, the command exits 2 with `error: backend error: hermit executable not found at `hermit`. Hermit runs only on x86-64 Linux: install it there, or set HAIRSPRING_HERMIT to its path` (we ran this). The rest of this paragraph comes from the source, not from a run here. A program that prints its own timestamps or pids will differ between runs for reasons unrelated to scheduling, so fix that first.
 
 ### Step 6: run it
 

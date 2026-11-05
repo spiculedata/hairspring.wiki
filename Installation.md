@@ -114,7 +114,7 @@ Options worth knowing (from `bash scripts/install.sh --help`):
 | `--sha256 HEX` | also require the downloaded binary to have exactly this hash, which you obtained some other way |
 | `--with-ui` | source builds only: build the web UI first (needs `node` and `npm`) |
 | `--require-process-backend` | exit 1 if this machine cannot run the `process` backend; by default that is reported and the script succeeds |
-| `--dry-run` | check the arguments, platform and tools; download and build nothing |
+| `--dry-run` | check the arguments, platform and tools; download, build and write nothing. With `--version TAG` it also checks that the release exists: it exits 1 with `release TAG not found` if not, and only warns if it cannot reach GitHub. Without `--version` it checks the source-build prerequisites: cargo, a C compiler and linker (`cc`), and with `--with-ui` also `node` and `npm`. It names what to install (`sudo apt-get install -y build-essential` on Debian and Ubuntu, `xcode-select --install` on macOS) and exits 1 if something is missing |
 
 Release assets exist for Linux x86-64 and macOS arm64 only. On any other platform the script tells you to build from source. Exit codes: 0 success, 1 a check or verification failed, 2 usage error.
 

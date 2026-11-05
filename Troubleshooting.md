@@ -240,6 +240,9 @@ These notes were checked by the test suites, not on a live run.
 | The search box says "Some results could not be shown" | The server returned ids the page cannot link to; open them from the lists or search the whole id |
 | An error message ends in "..." | Error text that came from the request, the program under test or a worker is cleaned (control and invisible formatting characters become spaces) and cut to 500 characters, ending in "..." when it was cut. The full text is not kept. For a bundle or request that is too long to read this way, check the file itself |
 | Registering a worker fails with "worker name must not contain control or invisible formatting characters" | Worker names are plain text of at most 64 bytes with no line breaks, other control characters or invisible formatting characters. Pick a plain name |
+| `hairspring gc` says "another hairspring gc is running against this database" and exits 2 | Only one `gc` runs against a database at a time. Wait for the other to finish. On SQLite a leftover `<database>-gc.lock` file beside the database does not block by itself |
+| `hairspring gc --apply` removed nothing and exited 2 | `--apply` needs `--cutoff`, `--expect-runs` and `--expect-digest` copied from a report, and the runs found must be the runs the report showed. Run the report again and use its last line |
+| `no stored run`, or a 404 for a run you had a link to | The run may have been removed by `hairspring gc`. The web UI says "This run does not exist here. It may have been removed." and does not yet say that retention removed it |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.

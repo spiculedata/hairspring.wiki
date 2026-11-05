@@ -387,6 +387,20 @@ Here is a real sweep summary, from a built-in simulation target:
 
 More in [[Sweeps-and-Confirmation]].
 
+## Removing old runs
+
+Stored runs accumulate. `hairspring gc` reports what could be removed and removes nothing unless you ask:
+
+```bash
+hairspring gc --older-than 30d
+```
+
+The report lists the runs (by state), failures, stored check results, trials, events, jobs, trial trees, stored blobs with their size, and the bundle files in `.hairspring/bundles` that it would delete. It also says what it is leaving alone and why. Nothing has changed after this command. Its last line gives the arguments that remove exactly what it showed: `--apply --cutoff T --expect-runs N --expect-digest D`. Run the command again with those arguments to remove those runs. If any of the three is missing, or the runs found are not the runs the report showed, nothing is removed and the exit status is 2. A run that stops qualifying while it is being removed (a job was queued for it, say) is kept, the output says why, and the exit status is 2.
+
+Options: `--older-than` is required (a whole number and `h`, `d` or `w`, measured from when the run finished, by this computer's clock); `--state` chooses the states to remove (the default is passed, error and cancelled, and failed runs are kept unless you add `failed`, because they hold the evidence); `--bundle-dir` says where bundle files are; `--json` prints one JSON document. Queued and running runs, and runs with a queued or running job, are never removed, and a trial tree is removed whole or kept whole. It works the same on SQLite and PostgreSQL.
+
+What it does not do: the database file does not shrink (SQLite reuses the space; run `VACUUM` to give it back), files outside the bundle directory are never touched, and a symbolic link is never followed. Run `--apply` when no worker is running jobs, because a failure found while it runs, whose bundle text is identical to one being removed, can be left without its stored bundle. The report takes no lock that a server or worker waits for, and its counts are an estimate as of the moment it read them; `--apply` checks everything again, in short batches, and each batch reads the whole trials table, so on a large store run it off-peak. Only one `gc` runs against a database at a time. Removal is permanent, and nothing records that a run existed. We ran the report and the pinned apply against scratch stores on SQLite and PostgreSQL, not against a long-lived store.
+
 ## Seeing your workers
 
 Open the Workers page (`/workers`). Above the table it says how many jobs are waiting and how many are held by workers. Each row shows the worker's state, trust, capabilities, the runs it holds (as links) and when it was last seen. The state is Busy (it holds a job lease that has not ended), Idle (it holds none and the server heard from it within one lease length, two minutes by default) or Not seen recently. A `run` token or above also sees the worker's id; a `read` token does not, because the id is a credential for the worker endpoints, and the page says so. The page only reads. To change trust, an administrator calls `POST /api/workers/{id}/trust` with `{"trusted": true}`. The same data is available from `GET /api/workers`, which needs only the `read` role. A worker's capabilities are what it said about itself when it registered; the server does not check them, and the page shows them as text. Against a server older than this page, state and holding say "Not reported by this server", while trust and capabilities still show from what that server sends. We checked the page against a live server on a Mac with the server's own worker (Idle, Trusted) and a worker started by `hairspring worker` (Idle, Untrusted), and the API with a `read`, a `run` and an admin token. We did not see a Busy worker or a Not seen recently one on a live server, and we did not check the page at phone width with a read token on a live server.

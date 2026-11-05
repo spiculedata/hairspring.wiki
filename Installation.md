@@ -2,7 +2,7 @@
 
 This page gets the `hairspring` command onto your machine, and, if you have a suitable Linux machine, sets up the extra pieces needed to test real programs. If you only want to look around, the first section is all you need.
 
-Hairspring is experimental. The release this guide describes is the pre-release **v0.1-RC1**. Read [[Limits-and-Honesty]] before you rely on a result.
+Hairspring is experimental. The release this guide describes is the pre-release **v0.1-RC2**. Read [[Limits-and-Honesty]] before you rely on a result.
 
 ## What works where
 
@@ -22,7 +22,7 @@ If you are on a Mac, you can still follow [[Your-First-Run]], read the examples,
 
 ## Option 1: a release binary
 
-Release v0.1-RC1 has three files:
+Release v0.1-RC2 has three files:
 
 | File | What it is |
 |---|---|
@@ -30,13 +30,15 @@ Release v0.1-RC1 has three files:
 | `hairspring-macos-arm64` | macOS on Apple silicon |
 | `SHA256SUMS` | the expected checksum of each binary |
 
-They are on the release page: <https://github.com/spiculedata/hairspring/releases/tag/v0.1-RC1>. The release is marked as a pre-release. The binary reports its version as `hairspring 0.1.0`, not as `v0.1-RC1`; that is expected.
+They are on the release page: <https://github.com/spiculedata/hairspring/releases/tag/v0.1-RC2>. The release is marked as a pre-release. The binary reports its version as `hairspring 0.1.0 (c2687b8 2026-11-05)`: the crate version, then the commit it was built from and that commit's date. The crate version is not `v0.1-RC2`; the commit is what identifies the build. The earlier pre-release, v0.1-RC1, printed only `hairspring 0.1.0`.
+
+Upgrading from v0.1-RC1: the first RC2 command migrates an existing results database (schema version 5 to version 8), after which RC1 refuses it with `database schema version 8 is not supported (expected 5)`. Stop RC1 servers and workers and back the database up first (`sqlite3 .hairspring/hairspring.db ".backup '.hairspring/hairspring-rc1-backup.db'"`); to go back, restore the backup. Version 8 adds a table, `run_inputs`, in which runs of built-in simulated targets record digests of their inputs; Hermit and WASM runs record none. On PostgreSQL, run the first RC2 command as the role that owns the tables, and give any role that only reads and writes rows `GRANT SELECT, INSERT, DELETE ON <schema>.run_inputs TO <role>` first; the index it builds takes a `SHARE` lock on `runs`, so writes of runs wait until the upgrade commits (the section below describes the same step for version 7). The release notes have the details.
 
 Download the binary for your machine and `SHA256SUMS`, then check the binary before you run it. On a Mac:
 
 ```bash
-curl -fsSLO https://github.com/spiculedata/hairspring/releases/download/v0.1-RC1/hairspring-macos-arm64
-curl -fsSLO https://github.com/spiculedata/hairspring/releases/download/v0.1-RC1/SHA256SUMS
+curl -fsSLO https://github.com/spiculedata/hairspring/releases/download/v0.1-RC2/hairspring-macos-arm64
+curl -fsSLO https://github.com/spiculedata/hairspring/releases/download/v0.1-RC2/SHA256SUMS
 grep macos SHA256SUMS | shasum -a 256 -c
 ```
 
@@ -60,7 +62,7 @@ hairspring --version
 Expected output:
 
 ```text
-hairspring 0.1.0
+hairspring 0.1.0 (c2687b8 2026-11-05)
 ```
 
 **What the checksum does and does not tell you.** `SHA256SUMS` is published in the same place as the binaries. It catches a corrupt or truncated download. It does not prove who built the binary, because anyone who could replace the binary could replace the checksum file too. If you need that, get a hash from a second source you trust and use the installer's `--sha256` option (below).
@@ -76,18 +78,18 @@ You need a clone of the repository to use it:
 ```bash
 git clone https://github.com/spiculedata/hairspring
 cd hairspring
-bash scripts/install.sh --version v0.1-RC1
+bash scripts/install.sh --version v0.1-RC2
 ```
 
 Use `bash scripts/install.sh`, as above. In the version of the repository we checked, the script files are stored without the executable bit, so typing `scripts/install.sh` on its own gives `permission denied`. (`chmod +x scripts/*.sh` also works.)
 
-Here is the output from a run on an Apple silicon Mac, installing into a scratch directory with `--prefix`:
+Here is the output from a run on an Apple silicon Mac, installing into a scratch directory with `--prefix`. It was recorded against v0.1-RC1; the release name and the `version:` line are changed to what RC2 prints, and the RC2 run itself has not been recorded here.
 
 ```text
-plan: download hairspring-macos-arm64 from release v0.1-RC1 of spiculedata/hairspring, verify its sha256, install to <prefix>/bin
-downloading hairspring-macos-arm64 and SHA256SUMS from https://github.com/spiculedata/hairspring/releases/download/v0.1-RC1
+plan: download hairspring-macos-arm64 from release v0.1-RC2 of spiculedata/hairspring, verify its sha256, install to <prefix>/bin
+downloading hairspring-macos-arm64 and SHA256SUMS from https://github.com/spiculedata/hairspring/releases/download/v0.1-RC2
 sha256 verified: <64 hex digits>
-version: hairspring 0.1.0
+version: hairspring 0.1.0 (c2687b8 2026-11-05)
 installed: <prefix>/bin/hairspring
 sha256:    <64 hex digits>
 note: <prefix>/bin is not on your PATH; add it to run 'hairspring' directly
@@ -127,6 +129,8 @@ cargo build --release -p hairspring-cli
 export PATH="$PWD/target/release:$PATH"
 hairspring --version
 ```
+
+`hairspring --version` on a source build prints the commit of your checkout and that commit's date, for example `hairspring 0.1.0 (<sha7> <date>)`. A build from a source archive (no `.git`), or a Docker image built without the `HAIRSPRING_BUILD_COMMIT` and `HAIRSPRING_BUILD_DATE` build arguments, prints `hairspring 0.1.0 (unknown)`. The line is the same each time the same commit is built.
 
 On the Mac used for this guide a clean release build took about a minute and a half. For the web UI to be built into the binary, run `make ui` first (it needs `node` and `npm`), or use `bash scripts/install.sh --with-ui`. Without it, `hairspring serve` still works, but the page at `/` is a placeholder.
 

@@ -13,7 +13,7 @@ If anything here disagrees with the repository, the repository is right. The key
 
 - **Hairspring is experimental.** The README says APIs and the bundle format will change, and that while
   `hairspring-core` has a small, tested surface, "the rest is young".
-- **`v0.1-RC1` is a release candidate.** The tag reads "Hairspring 0.1 release candidate 1". It is a release candidate,
+- **`v0.1-RC2` is a release candidate.** The tag reads "Hairspring 0.1 release candidate 2". It is a release candidate,
   not a general release, and it should be treated as such.
 - **The `process` backend is marked Experimental** in the README's backend table. The `sim` core is marked stable and
   the `wasm` backend working.

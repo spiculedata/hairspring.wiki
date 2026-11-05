@@ -19,7 +19,8 @@ Inconclusive is never a pass, and never evidence that a bug is fixed.
 | Message | Meaning and what to do |
 |---|---|
 | `zsh: permission denied: scripts/install.sh` (**ran**) | In the checkout we used, the scripts are stored without the executable bit. Run `bash scripts/install.sh ...`, or `chmod +x scripts/*.sh` |
-| `error: --version must be a release tag such as v0.1.0` (**ran**) | You gave `--version 0.1`. Tags start with `v`. The current pre-release is `v0.1-RC1` |
+| `error: --version must be a release tag such as v0.1-RC1` (**ran**) | You gave `--version 0.1`. Tags start with `v`. The current pre-release is `v0.1-RC2` |
+| `hairspring --version` prints `hairspring 0.1.0 (unknown)` (**source**) | The binary was built without git information: from a source archive, or a Docker image built without the `HAIRSPRING_BUILD_COMMIT` and `HAIRSPRING_BUILD_DATE` build arguments. It runs normally; quote the line as it is in a bug report |
 | `error: no release binary for <os> <arch> (available: Linux x86-64, macOS arm64). Build from source instead: scripts/install.sh --from-source` (**source**) | There is no release asset for your platform |
 | `error: sha256 mismatch for <asset>: downloaded A, SHA256SUMS says B. Nothing was installed.` (**source**) | The download is corrupt or truncated, or the checksum file and the binary disagree. Download again. Nothing was installed |
 | `error: sha256 of <asset> is A, not the --sha256 you gave (B). Nothing was installed.` (**source**) | The pinned hash you supplied from another source does not match. Treat this seriously |

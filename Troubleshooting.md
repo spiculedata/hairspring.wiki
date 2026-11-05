@@ -234,6 +234,10 @@ These notes were checked by the test suites, not on a live run.
 | A worker is Untrusted | Its data is shown labelled as unverified and cannot back a claim. An administrator can mark a worker trusted through the API |
 | No Id column on the Workers page | Your token has the `read` role. Ids are shown from the `run` role |
 | Cells on the Workers page say "Not reported by this server" | The server is older than the page and does not send worker state or held runs. Update the server |
+| The search box says "No matches." for an id I know exists | The search looks in the 1000 newest runs (10 for property ids) plus a direct lookup of a whole run or failure id; older ids and partial text of older runs are not found. Paste the whole id, or open it from a list |
+| The search box says "Too many searches just now" or "Try again in N seconds" | The server's rate limit applies to search like any other request. Wait for the time shown; the box stops searching until then |
+| The search box is missing | The server is older than the release that added `GET /api/search`; the box hides itself when the server answers 404 |
+| The search box says "Some results could not be shown" | The server returned ids the page cannot link to; open them from the lists or search the whole id |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.

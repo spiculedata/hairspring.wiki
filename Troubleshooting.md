@@ -213,12 +213,14 @@ These notes apply to builds made from the current source. They were checked by t
 
 These notes were checked by the test suites, not on a live run.
 
-## The organisation name and the run page tabs
+## The organisation name, the run page tabs and the Start run button
 
 | Symptom | Likely cause |
 |---|---|
 | The server refuses to start and mentions the organisation | The name must be at most 80 characters with no line break, other control character or invisible formatting character (such as a right-to-left override). The message says whether the value came from the flag or `HAIRSPRING_ORGANISATION` but does not print it. Shorten or retype it |
 | The organisation name is missing from the top bar | The name is shown only when the browser has a valid token, and not while its requests are being rate limited. Check the token, or wait a minute |
+| Start run or Start sweep is greyed out, with a line saying your role (read) cannot start runs | The token saved in this browser has the `read` role, which can look at runs but not start them. Ask whoever runs the server for a token with the `run` role and save it in the browser; the page checks your role again when the token changes |
+| The role line says it is checking and does not go away | The server did not answer. After 5 seconds the buttons become available and the server decides; a token that may not start runs still gets a 403 |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites, not on a live server.

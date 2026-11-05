@@ -243,6 +243,11 @@ These notes were checked by the test suites, not on a live run.
 | `hairspring gc` says "another hairspring gc is running against this database" and exits 2 | Only one `gc` runs against a database at a time. Wait for the other to finish. On SQLite a leftover `<database>-gc.lock` file beside the database does not block by itself |
 | `hairspring gc --apply` removed nothing and exited 2 | `--apply` needs `--cutoff`, `--expect-runs` and `--expect-digest` copied from a report, and the runs found must be the runs the report showed. Run the report again and use its last line |
 | `no stored run`, or a 404 for a run you had a link to | The run may have been removed by `hairspring gc`. The web UI says "This run does not exist here. It may have been removed." and does not yet say that retention removed it |
+| 503 "too many open connections" | The server is at `--max-connections`. Wait a second and retry, raise the limit (and the file-descriptor limit), or look for a client holding many connections open |
+| 429 "too many replays are running", or the MCP tool error `replay_busy` | Other replays are running. Retry after the `Retry-After` time (5 seconds), or raise `--max-replays` (1 to 64) |
+| 429 "too many open event streams for this caller" | One token (or one client address without tokens) already has 16 live streams open. Close some browser tabs or dashboards |
+| 408 "the request body did not arrive in time" | The body took longer than 30 seconds after the request head. Check the network path or proxy; the connection is closed |
+| 400 `{"error": "invalid query string"}` | A query parameter has the wrong type, for example `?after=abc` |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.

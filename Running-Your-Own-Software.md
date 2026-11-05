@@ -387,6 +387,10 @@ Here is a real sweep summary, from a built-in simulation target:
 
 More in [[Sweeps-and-Confirmation]].
 
+## Limits on the server
+
+`hairspring serve` limits what one client can do. `--max-connections N` (default 512, 1 to 1000000) is how many connections may be open at once; a connection beyond it is answered 503 with `Retry-After: 1` and closed (while 128 are being refused at once, a further one is closed without a reply). `--max-replays N` (default 2, 1 to 64) is how many replays may run at once, REST and MCP together; a replay beyond it is refused straight away, with 429 and `Retry-After: 5` on REST and an error with the code `replay_busy` on MCP, and nothing is queued. The server closes a connection that has not sent a complete request head within 10 seconds, including one left idle between requests, and answers 408 if a request body has not arrived within 30 seconds; live event streams and long replays are not affected. One token (or, without tokens, one client address) may hold at most 16 of the 64 event-stream slots. The server speaks HTTP/1.1 only. Keep the file-descriptor limit (`LimitNOFILE` under systemd) well above `--max-connections` plus 128. A client that keeps sending requests on its kept-alive connections can hold them indefinitely; only per-client limits in front of the server prevent that. We checked these limits in the server tests and by running the real binary on a Mac, not under load on a long-lived server.
+
 ## Removing old runs
 
 Stored runs accumulate. `hairspring gc` reports what could be removed and removes nothing unless you ask:

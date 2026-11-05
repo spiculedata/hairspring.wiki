@@ -248,6 +248,8 @@ These notes were checked by the test suites, not on a live run.
 | 429 "too many open event streams for this caller" | One token (or one client address without tokens) already has 16 live streams open. Close some browser tabs or dashboards |
 | 408 "the request body did not arrive in time" | The body took longer than 30 seconds after the request head. Check the network path or proxy; the connection is closed |
 | 400 `{"error": "invalid query string"}` | A query parameter has the wrong type, for example `?after=abc` |
+| Valid tokens or workers get 429 behind a reverse proxy | Without `--trusted-proxy`, every caller behind the proxy shares one address, so requests through the proxy without a valid token can use up that address's allowance, and valid tokens arriving the same way are then refused for up to a minute. Start the server with `--trusted-proxy <proxy address>` and make the proxy overwrite `X-Forwarded-For` |
+| `error: --trusted-proxy: ... covers every address` or `names the unspecified address` | `0.0.0.0/0`, `::/0`, `0.0.0.0` and `::` are refused because they would let any client choose its counted address. Name the proxy's own address or network. "has bits set past its /24 prefix; did you mean 10.0.0.0/24?" means the network was written with a host address; use the suggested form |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
 These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.

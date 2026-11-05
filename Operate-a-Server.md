@@ -38,8 +38,8 @@ The server and a worker read tokens in **different formats**:
 
 | Who | Where | Format |
 |---|---|---|
-| The server | `--tokens-file FILE` (mode 600) | One `token:role` per line |
-| The server | `HAIRSPRING_TOKENS` | The same entries, comma-separated: `token1:admin,token2:run` |
+| The server | `--tokens-file FILE` (mode 600) | One `token:role` per line, optionally `token:role label` |
+| The server | `HAIRSPRING_TOKENS` | The same entries, comma-separated: `token1:admin alice,token2:run ci bot` |
 | A worker | `HAIRSPRING_TOKEN`, or `--token-file FILE` | One bare token and nothing else |
 
 Create the files owned by the service user and readable by nobody else, for example (as root; checked in a Ubuntu 24.04

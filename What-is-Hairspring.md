@@ -116,8 +116,9 @@ From the README:
 
 - **CLI**: `hairspring test`, `replay`, `doctor`, `confirm`, `show`, `results` and more.
 - **Server**: `hairspring serve` gives a REST API with live events, a web UI and MCP at `http://127.0.0.1:7878`.
-- **AI agents**: `hairspring mcp` (stdio) or `POST /mcp` exposes `list_targets`, `start_run`, `get_failure`,
-  `replay_bundle`, `get_failure_checks` and `cancel_run`. Everything that comes from the system under test is sanitised
+- **AI agents**: `hairspring mcp` (stdio) or `POST /mcp` exposes 13 tools, among them `list_targets`, `start_run`, `get_failure`,
+  `replay_bundle`, `get_failure_checks` and `cancel_run`, plus read tools such as `get_run`, `list_runs`,
+  `get_properties` and `list_trials`. Everything that comes from the system under test is sanitised
   and framed as untrusted data for the agent.
 - **Teams**: SQLite locally, or PostgreSQL with remote workers; a Docker Compose file is included.
 - **Dapr services**: a simulated Dapr sidecar (`hairspring-dapr`) with seeded duplicates, reordering, drops, crashes and

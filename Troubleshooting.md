@@ -236,7 +236,7 @@ These notes were checked by the test suites, not on a live run.
 | Cells on the Workers page say "Not reported by this server" | The server is older than the page and does not send worker state or held runs. Update the server |
 | A run page opens on Properties when the address names another tab | Only `seeds`, `failures` and `activity` are recognised after `?tab=`; anything else opens Properties |
 
-These notes were checked by the test suites, not on a live server.
+These notes were checked by the test suites; the Workers page wording was also checked on a live server on a Mac.
 
 ## Still stuck
 

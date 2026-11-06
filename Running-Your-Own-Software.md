@@ -54,7 +54,7 @@ There are three kinds:
 
 The rest of this page is about `process`, because that is the one that tests software you already have. For `sim`, the Rust example in the project README and the worked example in `crates/hairspring-pubsub` are the place to start. For wasm targets, see [[Test-Logic-with-Wasm]].
 
-Unknown keys are rejected, so a typo is an error, not a silent no-op: ``unknown field `events_file`, expected one of `kind`, `description`, `sim`, `command`, `env`, `cwd`, `hermit_args`, `trial_timeout_secs`, `heuristic`, `sticky_permille`, `chaos`, `max_timeslice_ns`, `skid_margin`, `hang_is_violation`, `parallelism`, `module`, `budget` ``. That is the complete list of keys. There is **no `events_file` key** in this release; the backend has an optional events-file transport internally, but it is not switchable from the config.
+Unknown keys are rejected, so a typo is an error, not a silent no-op: ``unknown field `events_file`, expected one of `kind`, `description`, `sim`, `command`, `env`, `cwd`, `hermit_args`, `trial_timeout_secs`, `heuristic`, `sticky_permille`, `chaos`, `max_timeslice_ns`, `skid_margin`, `hang_is_violation`, `parallelism`, `pass_env`, `module`, `budget` ``. That is the complete list of keys. There is **no `events_file` key** in this release; the backend has an optional events-file transport internally, but it is not switchable from the config.
 
 ## A `process` target
 
@@ -83,6 +83,7 @@ The target name (`checkout`) is 1 to 64 characters of letters, digits, `_`, `-` 
 | `trial_timeout_secs` | The longest one trial may run before it is killed and counted as timed out. If you leave it out, the backend default applies (60 seconds in the code we read). Hermit is slow, so raise it for heavier programs |
 | `hang_is_violation` | `false` by default. Set it to `true` only when a hang or deadlock **is** the bug you are looking for. Then a timeout is a violation. Otherwise a timeout is inconclusive |
 | `parallelism` | Trials run at once, 1 to 64 (default 1). Keep it at or below your core count |
+| `pass_env` | `true` by default. Under `--base-env=minimal` or `empty` in `hermit_args`, Hairspring passes `env`, `HAIRSPRING_SEED` and its other variables to the program with `--env=NAME` (names only; Hermit copies the values). Set `false` to get the previous behaviour, where Hermit dropped them. Process targets only |
 | `chaos`, `heuristic`, `sticky_permille`, `max_timeslice_ns`, `skid_margin` | How threads are scheduled. See below |
 | `hermit_args` | Extra flags passed to Hermit. Flags Hairspring sets itself (`--chaos`, `--sched-seed`, `--epoch`, `--skid-margin`, `--summary-json`, `--tmp` and a few more) are refused |
 
@@ -100,6 +101,8 @@ Scheduler options, `hang_is_violation` and `parallelism` are valid only for `pro
 ### What the program sees
 
 Hermit passes the host's files and environment through as inputs, and inputs change schedules. So Hairspring starts the program from a minimal pinned environment, not yours: `PATH=/usr/local/bin:/usr/bin:/bin`, `LANG=C`, `LC_ALL=C`, `TZ=UTC`, plus whatever you put in `env`. For Python programs it also freezes bytecode caches. It sets `HAIRSPRING_SEED` to the trial's seed, which you may read if your program derives its own randomness from it. Standard input is empty. If your program needs a variable, put it in `env`.
+
+This holds under every `--base-env` that Hairspring can add to. With `--base-env=minimal` or `empty`, Hermit starts the program from almost nothing (under `minimal` it still adds its own `HOSTNAME` and `HOME`), so Hairspring passes each of these variables with `--env=NAME`. The values are not put on the command line. A variable you pass yourself with `--env` in `hermit_args` keeps your value. Names in `env` must be printable ASCII without `=`. With a Hermit `--config`, `--from` or `--image`, Hairspring cannot add them, and prints a warning on standard error once per target when the run starts.
 
 ### Budgets, seeds and trials
 

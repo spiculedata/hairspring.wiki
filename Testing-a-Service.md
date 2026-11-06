@@ -19,7 +19,7 @@ Everything runs inside one Hermit trial, so the service's threads and the driver
 
 - **Verdict.** Exit non-zero, or print a line starting `HAIRSPRING_VIOLATION:`, when the service misbehaved (see [[Running-Your-Own-Software]], "How a failure is detected"). Use a different exit code for "the driver could not do its job" (the port never opened), so a setup problem does not look like a bug in the service.
 - **Fixed port and working directory.** Put the port in the target's `env` and set `cwd`. If something else already holds a fixed port, the driver can talk to the wrong process: in the native run with another listener on the port, the service failed to start and the driver's connections were reset by the other listener.
-- **Configuration comes from the target's `env`, not your shell.** Hairspring starts the program from a minimal pinned environment plus what you put in `env`, with an empty standard input.
+- **Configuration comes from the target's `env`, not your shell.** Hairspring starts the program from a minimal pinned environment plus what you put in `env`, with an empty standard input. This also works with `--base-env=minimal` in `hermit_args`.
 - **Wait for readiness by connecting**, for a bounded time. Do not sleep for a guess.
 - **Stop the service on every exit path.** An error path that calls `os.Exit` without stopping the child leaves the service running.
 - **Keep output free of the clock, pids and ephemeral ports** if you want `hairspring doctor` to say the target is deterministic.

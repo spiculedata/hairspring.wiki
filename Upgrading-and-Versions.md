@@ -47,6 +47,10 @@ added; the meaning does not. The database is not damaged: your binary is older t
 binary at a different database with `--db` (which starts a new, empty set of results), or restore a backup taken beforehand.
 The CLI has no downgrade command.
 
+## Bundles from a newer build
+
+A bundle written by a newer build can record environment fields an older build does not know. A build with this check says so when you replay it, and if the replay does not repeat the failure you get exit 3 instead of "not reproduced". Replay bundles from a newer build with a current build. Builds from before this check cannot warn.
+
 ## Upgrade safely
 
 1. Back up: `(umask 077; sqlite3 .hairspring/hairspring.db ".backup 'hairspring-backup.db'")` (run, and read back with

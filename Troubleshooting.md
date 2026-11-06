@@ -114,7 +114,7 @@ What it means, neutrally: that run is **infrastructure, not a verdict**. It is n
 
 ## My `env` setting or `HAIRSPRING_SEED` is missing in the program
 
-With an older Hairspring and `--base-env=minimal` or `empty` in `hermit_args`, Hermit dropped the target's `env`, `HAIRSPRING_SEED` and the events-file path, so SDK events went to standard error instead of the events file. Upgrade, or pass each variable yourself with `--env=NAME=VALUE` in `hermit_args`. With a Hermit `--config` or `--from` file, list the variables in the file's `env`; Hairspring warns about these targets on standard error, once per target. If a replay says `env.guest.passed (recorded none, now hairspring-1)`, the bundle was recorded before the change. Set `pass_env = false` on the target to replay it as recorded.
+With an older Hairspring and `--base-env=minimal` or `empty` in `hermit_args`, Hermit dropped the target's `env`, `HAIRSPRING_SEED` and the events-file path, so SDK events went to standard error instead of the events file. Upgrade, or pass your own `env` entries yourself with `--env=NAME=VALUE` in `hermit_args` (values must be ASCII and appear on the command line; the seed changes every trial and the events-file path is set by Hairspring, so those two cannot be passed this way). With a Hermit `--config` or `--from` file, list the variables in the file's `env`; Hairspring warns about these targets on standard error, once per target. If a replay says `env.guest.passed (recorded none, now hairspring-1)`, the bundle was recorded before the change. Set `pass_env = false` on the target to replay it as recorded.
 
 ## Replay and environment
 

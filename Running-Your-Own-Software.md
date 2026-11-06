@@ -96,13 +96,13 @@ Scheduler options, all optional. The default is seeded random scheduling.
 
 Races inside a few instructions are the case for `chaos` with a short `max_timeslice_ns`. The setting used for the tested configuration above was `chaos = true`, `max_timeslice_ns = 100000`, `skid_margin = 25`. That is a starting point, not a recommendation for your program.
 
-Scheduler options, `hang_is_violation` and `parallelism` are valid only for `process` targets; on a `sim` target they are refused.
+Scheduler options, `hang_is_violation`, `parallelism` and `pass_env` are valid only for `process` targets; on a `sim` target they are refused.
 
 ### What the program sees
 
 Hermit passes the host's files and environment through as inputs, and inputs change schedules. So Hairspring starts the program from a minimal pinned environment, not yours: `PATH=/usr/local/bin:/usr/bin:/bin`, `LANG=C`, `LC_ALL=C`, `TZ=UTC`, plus whatever you put in `env`. For Python programs it also freezes bytecode caches. It sets `HAIRSPRING_SEED` to the trial's seed, which you may read if your program derives its own randomness from it. Standard input is empty. If your program needs a variable, put it in `env`.
 
-This holds under every `--base-env` that Hairspring can add to. With `--base-env=minimal` or `empty`, Hermit starts the program from almost nothing (under `minimal` it still adds its own `HOSTNAME` and `HOME`), so Hairspring passes each of these variables with `--env=NAME`. The values are not put on the command line. A variable you pass yourself with `--env` in `hermit_args` keeps your value. Names in `env` must be printable ASCII without `=`. With a Hermit `--config`, `--from` or `--image`, Hairspring cannot add them, and prints a warning on standard error once per target when the run starts.
+This holds under every `--base-env` that Hairspring can add to. With `--base-env=minimal` or `empty`, Hermit starts the program from almost nothing (under `minimal` it still adds its own `HOSTNAME` and `HOME`), so Hairspring passes each of these variables with `--env=NAME`. The values are not put on the command line. A variable you pass yourself with `--env` in `hermit_args` keeps your value. When Hairspring adds the variables (`--base-env=minimal` or `empty`, with `pass_env` on), names in `env` must be printable ASCII without `=`. With a Hermit `--config`, `--from` or `--image`, Hairspring cannot add them, and prints a warning on standard error once per target when the run starts.
 
 ### Budgets, seeds and trials
 

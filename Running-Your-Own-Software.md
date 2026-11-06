@@ -54,7 +54,7 @@ There are three kinds:
 
 The rest of this page is about `process`, because that is the one that tests software you already have. For `sim`, the Rust example in the project README and the worked example in `crates/hairspring-pubsub` are the place to start. For wasm targets, see [[Test-Logic-with-Wasm]].
 
-Unknown keys are rejected, so a typo is an error, not a silent no-op: ``unknown field `events_file`, expected one of `kind`, `description`, `sim`, `command`, `env`, `cwd`, `hermit_args`, `trial_timeout_secs`, `heuristic`, `sticky_permille`, `chaos`, `max_timeslice_ns`, `skid_margin`, `hang_is_violation`, `parallelism`, `pass_env`, `module`, `budget` ``. That is the complete list of keys. There is **no `events_file` key** in this release; the backend has an optional events-file transport internally, but it is not switchable from the config.
+Unknown keys are rejected, so a typo is an error, not a silent no-op: ``unknown field `events_file`, expected one of `kind`, `description`, `sim`, `command`, `env`, `cwd`, `hermit_args`, `trial_timeout_secs`, `heuristic`, `sticky_permille`, `chaos`, `max_timeslice_ns`, `skid_margin`, `hang_is_violation`, `parallelism`, `pass_env`, `backend`, `module`, `budget` ``. That is the complete list of keys. There is **no `events_file` key** in this release; the backend has an optional events-file transport internally, but it is not switchable from the config.
 
 ## A `process` target
 
@@ -84,6 +84,7 @@ The target name (`checkout`) is 1 to 64 characters of letters, digits, `_`, `-` 
 | `hang_is_violation` | `false` by default. Set it to `true` only when a hang or deadlock **is** the bug you are looking for. Then a timeout is a violation. Otherwise a timeout is inconclusive |
 | `parallelism` | Trials run at once, 1 to 64 (default 1). Keep it at or below your core count |
 | `pass_env` | `true` by default. Under `--base-env=minimal` or `empty` in `hermit_args`, Hairspring passes `env`, `HAIRSPRING_SEED` and its other variables to the program with `--env=NAME` (names only; Hermit copies the values). Set `false` to get the previous behaviour, where Hermit dropped them. Process targets only |
+| `backend` | Optional. Which backend runs the target. `"hermit"` is the only value today, and it is what a `process` target uses when the key is left out, so existing configs mean what they did. Any other string is refused when the config is read: ``unknown `backend` for a process target; known: hermit``. The message does not repeat the value you wrote. A value that is not a string gets the TOML parser's error instead. A `sim` or `wasm` target with a `backend` key is refused |
 | `chaos`, `heuristic`, `sticky_permille`, `max_timeslice_ns`, `skid_margin` | How threads are scheduled. See below |
 | `hermit_args` | Extra flags passed to Hermit. Flags Hairspring sets itself (`--chaos`, `--sched-seed`, `--epoch`, `--skid-margin`, `--summary-json`, `--tmp` and a few more) are refused |
 
@@ -96,7 +97,9 @@ Scheduler options, all optional. The default is seeded random scheduling.
 
 Races inside a few instructions are the case for `chaos` with a short `max_timeslice_ns`. The setting used for the tested configuration above was `chaos = true`, `max_timeslice_ns = 100000`, `skid_margin = 25`. That is a starting point, not a recommendation for your program.
 
-Scheduler options, `hang_is_violation`, `parallelism` and `pass_env` are valid only for `process` targets; on a `sim` target they are refused.
+Scheduler options, `hang_is_violation`, `parallelism`, `pass_env` and `backend` are valid only for `process` targets; on a `sim` target they are refused.
+
+`GET /api/targets` (and the MCP `list_targets` tool) give each target a `backend`, the id of the backend that runs it (`sim`, `wasm` or `hermit`), and `capabilities`, a set of true/false flags for `replay`, `confirm`, `shrink`, `strict_verify`, `snapshot_branch`, `fault_injection` and `multi_process`. A flag is true only if the backend really has the feature. They describe the backend, not the machine the server runs on. `snapshot_branch` means the feature is exposed to callers, so it is false for every backend today. `capabilities` is `null` when the server has no backend registered for the target; a worker that has one can still run it. The older fields are unchanged.
 
 ### What the program sees
 

@@ -75,6 +75,23 @@ its first confirmed failure. A **sweep** runs its whole budget.
 **Example.** `hairspring test lock-lease --seed 7` starts one run of the `lock-lease` demo. `hairspring results` lists
 stored runs and `hairspring show <run id>` shows one.
 
+## Run inputs
+
+**What it is.** For each run, Hairspring can keep a fingerprint (a SHA-256 hash) of each input the run executed with: the
+program under test, the target name and, where the backend reports them, its settings. Only fingerprints are kept, never
+the values, so environment values and paths are not stored. A fingerprint can tell you that an input is the same or
+different between two runs; it cannot tell you what it was, and Hairspring never shows one. It also records whether the
+worker that reported them was trusted.
+
+**What it is not.** It is not a comparison. Nothing compares runs by these fingerprints yet.
+
+**Which runs have it.** Runs stored before this was added have none, and Hairspring treats them as "not recorded" rather
+than guessing. Only built-in simulated targets record them, whether run by the server, `hairspring test` or a remote
+worker of this release. Hermit and WASM runs, and runs by workers from older releases, record none.
+
+**If a job is run again.** When a job is given to another worker after the first one was lost, the new worker's trials
+replace the first worker's, and its fingerprints replace the first worker's too.
+
 ## Seed
 
 **What it is.** A number that drives every choice Hairspring makes during a trial. The same seed on the same setup makes

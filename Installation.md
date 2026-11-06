@@ -187,6 +187,46 @@ set the stored version back to 6 by hand: `PRAGMA user_version = 6` on SQLite, `
 PostgreSQL. Version 7 has the same tables and columns as version 6, and a version 6 release ignores the two indexes. We
 read this in the architecture document and the code; we did not run it here.
 
+## Upgrading to schema version 8
+
+A release that uses database schema version 8 adds one table, `run_inputs` (the fingerprints of what each run executed
+with; see [[Concepts-and-Vocabulary]]), and one index on `runs`. No existing row is rewritten, and runs stored before the
+upgrade simply have no fingerprints.
+
+1. Back up first, and stop every older server and worker that uses the database. See [[Upgrading-and-Versions]].
+2. On SQLite there is nothing else to do. The upgrade holds the database-wide write lock, so every write waits, up to the
+   5 second busy timeout, and then fails.
+3. On PostgreSQL, run the first open once as the role that owns the schema's tables (see [[Troubleshooting]] if you see
+   `must be owner of table`). Writes to `runs` wait while the index builds.
+4. Still on PostgreSQL, before you start anything else after the upgrade, as the owner grant every other role that uses
+   the database the new table:
+
+   ```sql
+   GRANT SELECT, INSERT, DELETE ON <schema>.run_inputs TO <role>;
+   ```
+
+   A role without those three rights is refused when it opens the database, before anything is changed, with this
+   statement in the message (see [[Troubleshooting]]). The owner and superusers need nothing.
+5. To avoid the long wait on PostgreSQL, build the index beforehand (PostgreSQL only; the SQLite index is on
+   `runs(target, created_at)` and is created for you):
+
+   ```sql
+   CREATE INDEX CONCURRENTLY runs_target_created ON runs(target, created_at, seq);
+   ```
+
+   Hairspring then finds it. That avoids the long wait, not all of it: creating the new table still takes a brief lock on
+   `runs`. A failed concurrent build leaves an invalid index: drop it (`DROP INDEX runs_target_created`) before
+   upgrading.
+
+If a table or index of one of these names already exists with a different definition, Hairspring refuses to open, rolls
+the whole upgrade back and leaves the database at version 7, saying which object to rename or drop.
+
+There is no automatic downgrade. To go back, restore your backup. If you have no backup, stop every server and worker,
+drop `run_inputs` and `runs_target_created` if you wish, and set the stored version back to 7 by hand: `PRAGMA
+user_version = 7` on SQLite, `UPDATE schema_version SET version = 7` on PostgreSQL. A version 7 release ignores the new
+objects. We read this in the architecture document and checked the upgrade and the refusals with tests against scratch
+SQLite and PostgreSQL databases; we have not run it against a long-lived store.
+
 ## The `process` backend: Hermit on Linux x86-64
 
 Skip this section until you have a Linux x86-64 machine you can set up. Everything here is copied from the project's scripts and documentation; we could not run it on the Mac used to write this guide. The Mac-side behaviour of the same scripts is shown where we ran it.

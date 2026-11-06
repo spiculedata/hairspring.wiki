@@ -41,8 +41,8 @@ error: storage error: database schema version 6 is not supported (expected 5)
 ```
 
 (exit status 2). That text was printed by the v0.1-RC1 binary for a copy of a database made by `main` when `main` was at
-schema 6. `main` has since moved to schema 7, so the same binary on a database from a current `main` build gives
-`database schema version 7 is not supported (expected 5)` (derived from the code, not run). The numbers change as schemas are
+schema 6. `main` has since moved to schema 8, so the same binary on a database from a current `main` build gives
+`database schema version 8 is not supported (expected 5)` (derived from the code, not run). The numbers change as schemas are
 added; the meaning does not. The database is not damaged: your binary is older than the one that last opened it. Keep using the newer build everywhere that database is used, point the old
 binary at a different database with `--db` (which starts a new, empty set of results), or restore a backup taken beforehand.
 The CLI has no downgrade command.
@@ -53,7 +53,8 @@ The CLI has no downgrade command.
    `hairspring --db hairspring-backup.db results`), or for PostgreSQL
    `pg_dump -h db.internal -U hairspring hairspring > hairspring-backup.sql` with the password in `~/.pgpass` (mode 600), not on
    the command line (not run here).
-2. Stop every server and worker that uses the database.
+2. Stop every server and worker that uses the database. On PostgreSQL, the schema 8 upgrade also needs the first open to
+   be the owner's and a grant for the other roles: see [[Installation]].
 3. Upgrade the server and all workers together.
 4. Start the server, then the workers, and check `hairspring --version` on each.
 5. To go back, restore the backup. Anything stored after it is lost.

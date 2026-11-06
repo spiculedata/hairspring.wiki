@@ -170,6 +170,9 @@ From the README and architecture document:
 - Remote workers and the database speak plain TCP/HTTP: use a private network or a TLS proxy.
 - Large blobs live in the database; there is no S3 backend yet.
 - The simulated Dapr sidecar implements a subset only: no bindings, secrets, actors, workflows or gRPC.
+- Whether two runs used the same setup cannot be answered yet for most runs. Run inputs are recorded only for built-in
+  simulated targets, and not for Hermit or WASM runs, for workers from older releases, or for runs stored by earlier
+  versions. "Not recorded" means we do not know, not that the setups differ. Nothing compares runs by them yet.
 - An older release refuses a database written by a newer schema version. Back up before upgrading, and stop older
   servers and workers first.
 - The property filter on the failures list is bounded. It searches only the newest 1000 runs, or the one run you name

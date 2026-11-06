@@ -163,6 +163,18 @@ From the documentation more broadly:
   SQLite WAL-reset page reports that the bug was hit only with a patch that widens the race window, and not on the
   unmodified build. Both are documented as they happened.
 
+## Confirming from the browser
+
+It is off unless the person running the server turns it on (`--max-confirmations`). When it is on, any `run` token can start a confirmation, and the server records the checks as its own trusted runner, so a `run` token holder can make a confirmed failure become not reproducible, or the other way round. It also uses the server's machine time: up to the configured number of confirmations at once, each for up to two minutes, and a `run` token can keep every slot busy for that long, again and again, until per-token limits exist. It does not run on remote workers, and only a `process` target can be confirmed.
+
+A confirmation reruns the target named by the failure's bundle. The server now checks that this is the failure's own target, both when a worker reports a failure and before it confirms a stored one, so checks cannot be recorded against a target they did not run.
+
+A confirmation whose every check is inconclusive (for example because Hermit could not be started) still counts as finished. A failure's state is read from the newest finished confirmation, so such a confirmation replaces the state from the one before it and can move a confirmed failure back to candidate. The earlier checks stay stored and listed. Whether that is the right rule is open; it is how it works today.
+
+Stopping the server (Ctrl-C or SIGTERM) during a confirmation cuts it short. A check whose run the stop killed (systemd's default `KillMode=control-group` signals the Hermit process with the server) is stored skipped, as an interrupted `hairspring confirm` stores it, so that confirmation is unfinished and the finding stays where the last finished confirmation put it. This holds when the server hears the stop within half a second of the Hermit process ending; a stop that arrives later is not noticed and the killed run counts as a miss. The strict verify has no such handling. The repository's systemd unit uses `KillMode=mixed`, which signals only the server and so avoids the window. We checked this with tests that signal the server and a fake Hermit, not with systemd.
+
+We tested this over HTTP and with the real binary against a fake Hermit on a Mac. We did not run it against real Hermit.
+
 ## Other limits worth knowing
 
 From the README and architecture document:

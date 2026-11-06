@@ -12,7 +12,7 @@ Short definitions. [[Concepts-and-Vocabulary]] has longer explanations with exam
 | **Claim** | A sentence Hairspring generates from stored counts and checks, such as one beginning "Reproduced (confirmed): a property failed in seed ...". Only confirmed or verified findings get one. Never written from free text. |
 | **Colour theme** | The web UI's Light, Dark or System setting (System follows your browser or operating system). Saved in your browser only. |
 | **Conditional branch** | A CPU instruction that picks one of two paths, as at an `if` or the end of a loop. |
-| **Confirmation** | Recorded checks that a failure repeats: same-seed reruns, bundle replay, and optionally a fixed-build control and Hermit's strict verify. Run with `hairspring confirm`. |
+| **Confirmation** | Recorded checks that a failure repeats: same-seed reruns, bundle replay, and optionally a fixed-build control and Hermit's strict verify. Run with `hairspring confirm`, or, where the server was started with `--max-confirmations`, from the failure page with a `run` token. |
 | **Confirmation ladder** | How the web UI shows a finding's state: Candidate, Rerun repeated, Confirmed, Verified, with Not reproducible and Control failed as ends. The server works it out from the stored checks. |
 | **Control** | A second target running the fixed build, used to check that the fix is clean at the failing seed. |
 | **Control failed** | A finding state: the reruns repeat the failure, but the fixed build (the control) still fails at that seed. An end of the ladder, not a rung. |

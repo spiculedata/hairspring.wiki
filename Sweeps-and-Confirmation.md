@@ -208,7 +208,8 @@ result after the sweep's report. It does not run a control or a strict verify: u
 - Ctrl-C works as it does for `hairspring confirm`: the checks that finished are stored, the rest are recorded as
   skipped, and the command exits 130. The sweep had already finished and stands as stored. The targets after the
   interrupted one are not run, and the command says so.
-- It is a command-line option only. A sweep started on a server still needs `hairspring confirm <run-id>`.
+- It is a command-line option only. A sweep started on a server still needs `hairspring confirm <run-id>`, or, for one failure, the Run confirmation button on its page on a server started with `--max-confirmations`.
+- A confirmation started from the page runs on the server's own engine with the same defaults (three same-seed reruns and a replay, 120 seconds), never on a remote worker, and its checks are stored as from a trusted runner. A confirmation whose every check is inconclusive (for example because Hermit could not be started) still counts as finished. A failure's state is read from the newest finished confirmation, so such a confirmation replaces the state from the one before it and can move a confirmed failure back to candidate. The earlier checks stay stored and listed.
 
 Not run here: against real Hermit, which needs Linux x86-64. The behaviour is from the project's tests, which use a
 fake Hermit script, and from `hairspring test --help`.

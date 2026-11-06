@@ -67,6 +67,11 @@ A non-loopback address without tokens is refused:
 `--workers 0` means only remote workers run queued jobs; it does not stop the server running target code, because a replay
 (`POST /api/replay` or the MCP replay tool, `run` role) runs the target on the server with the server's `hairspring.toml`.
 There is no built-in TLS: put a TLS-terminating reverse proxy in front.
+
+| Flag | What it does |
+|---|---|
+| `--max-confirmations N` | How many confirmations a `run` token may start from the web UI (or `POST /api/failures/{id}/confirm`) at once, from 0 to 4. The default is 0, which turns it off. Each one reruns and replays a failure's `process` target on this server for up to two minutes, and the checks it stores are trusted like the server's own workers'. A request beyond the limit is refused with 429 and `Retry-After: 30`, not queued, and a failure has at most one at a time. Turn it on only where every `run` token holder may change where a failure stands. Ctrl-C or SIGTERM on the server ends a running confirmation between checks. The run in progress finishes: a matched rerun is stored inconclusive (stopped: cancelled), a replay that reproduced is stored pass, a run that did not match or reproduce (for example because the stop also killed the Hermit process) is stored skipped, as `hairspring confirm` stores it on Ctrl-C, and checks that did not run are skipped. A confirmation with a skipped check does not change the finding. Newer than v0.1-RC2 |
+
 The nginx and Caddy settings, and `--trusted-proxy` (newer than v0.1-RC1), are in the repository's
 [SECURITY.md](https://github.com/spiculedata/hairspring/blob/main/SECURITY.md#running-behind-a-reverse-proxy).
 
